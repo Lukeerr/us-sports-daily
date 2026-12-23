@@ -6,6 +6,7 @@
   const $=i=>document.getElementById(i),ON=HOSTED||PUB||/^(file|chrome-extension):$/.test(location.protocol)||window.DEMO,APP=/DailyApp/.test(navigator.userAgent);
   const read=(k,d='')=>{try{return localStorage.getItem(k)??d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
   const REPO='https://github.com/Lukeerr/us-sports-daily',SITE='https://lukeerr.github.io/us-sports-daily/classic-red/';
+  const DOWN='https://lukeerr.github.io/us-sports-daily/android/us-sports-daily.apk';
   let csv=[SNAP.games,SNAP.standings],board=[],data=build(...csv),mlb=MSNAP,news={NFL:[],MLB:[]},failed=false,lg=/[?&]lg=MLB\b/.test(location.search)?'MLB':/[?&]lg=NFL\b/.test(location.search)?'NFL':read('kq-lg','NFL');
   const theme=(t=read('kq-theme'))=>{const e=document.documentElement;t?e.dataset.theme=t:delete e.dataset.theme;e.toggleAttribute('data-dark',t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)};theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>theme());
   const FIRST=/[?&]lg=/.test(location.search);
@@ -77,7 +78,7 @@
       return `<div class="me"><span>${esc((read('kq-nick')||'匿').slice(0,1))}</span><label>昵称<input id="m-nick" maxlength="20" placeholder="匿名" autocomplete="off" value="${esc(read('kq-nick'))}"></label></div><p class="nums"><span><b>${t.length}</b>帖子</span><span><b>${c.length}</b>评论</span><span><b>${r}</b>打分</span></p>
         ${t.length?`<h2 class="h gap">我的帖子</h2>${t.slice(0,5).map(item).join('')}`:''}${c.length?`<h2 class="h gap">最近评论</h2>${c.slice(0,8).map(c=>{const e=at(c);return `<a class="mc" href="${e.u}"><span>${c.pn?`评${esc(c.pn)}：`:''}${esc(c.x)}</span><small>${esc(e.n)}</small></a>`}).join('')}`:''}
         <h2 class="h gap">设置</h2><div class="set"><span>外观</span>${seg([['','跟随系统'],['light','浅色'],['dark','深色']],read('kq-theme'),'theme')}</div><div class="set"><span>清除本机的帖子、评论和打分</span><button type="button" data-wipe>清除</button></div>
-        ${APP?'':`<a class="set" href="${REPO}/releases/latest/download/us-sports-daily.apk"><span>下载安卓 App</span><i>›</i></a><div class="set"><span>苹果手机：用 Safari 打开，点分享，再点“添加到主屏幕”</span></div>`}<a class="set" href="${APP?SITE+'index.html?desktop" target="_blank':'index.html?desktop'}"><span>电脑版</span><i>›</i></a><a class="set" href="${REPO}" target="_blank" rel="noopener noreferrer"><span>项目源码</span><i>›</i></a>
+        ${APP?'':`<a class="set" href="${DOWN}"><span>下载安卓 App</span><i>›</i></a><div class="set"><span>苹果手机：用 Safari 打开，点分享，再点“添加到主屏幕”</span></div>`}<a class="set" href="${APP?SITE+'index.html?desktop" target="_blank':'index.html?desktop'}"><span>电脑版</span><i>›</i></a><a class="set" href="${REPO}" target="_blank" rel="noopener noreferrer"><span>项目源码</span><i>›</i></a>
         <p class="tip pad">文字由程序根据比分自动生成，时间均为北京时间。赛程来自 nflverse，比分、图片和统计来自 ESPN，图片版权归 ESPN 及原图片社所有，直播跳转到腾讯体育。仅作课堂作业展示，不作商用，与各联盟无关联；版式参考虎扑手机版，与虎扑无关联。</p>`}};
   PAGE.nfl=PAGE.mlb=PAGE.league;
   function replies(k){const l=Match.list(k);

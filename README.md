@@ -20,7 +20,7 @@ NFL 和 MLB 中文体育日报，有电脑网页、手机网页和安卓 App。�
 - **在线看**：<https://lukeerr.github.io/us-sports-daily/>。仅作课堂展示，设置了不让搜索引擎收录。在 `us-dark/` 或 `classic-red/` 后面加 `?public`，可以切换到不显示 ESPN 照片、头像、新闻图和队标的版本。
 - **直接看**：下载仓库，双击任一版本里的 `index.html`，建议用 Chrome。
 - **装成插件**：打开 `chrome://extensions`，开启“开发者模式”，点“加载已解压的扩展程序”，选择 `classic-red` 或 `us-dark` 文件夹。
-- **安卓 App**：在 [Releases](https://github.com/Lukeerr/us-sports-daily/releases/latest) 下载 `us-sports-daily.apk`，安卓 8 及以上。App 里装的就是手机网页版，比分和图片打开时联网读取。
+- **安卓 App**：下载 [`android/us-sports-daily.apk`](https://lukeerr.github.io/us-sports-daily/android/us-sports-daily.apk)，安卓 8 及以上。App 里装的就是手机网页版，比分和图片打开时联网读取。
 - **苹果手机**：用 Safari 打开手机网页版，点分享，再点“添加到主屏幕”。
 - **打包**：运行 `python3 tools/build.py`，在 `dist/` 里得到单文件网页和插件压缩包。
 
