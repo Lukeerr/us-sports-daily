@@ -1,0 +1,3 @@
+    topResumedActivity=ActivityRecord{5258e3c u0 io.github.lukeerr.usdaily/.MainActivity t8}
+      state=RESUMED delayedResume=false finishing=false
+  Resumed activities in task display areas (from top to bottom):
