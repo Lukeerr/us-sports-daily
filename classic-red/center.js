@@ -35,7 +35,6 @@ const Center=(()=>{
     const m=monday(day),prev=days.filter(d=>d<m).at(-1),next=days.find(d=>d>=shift(m,7));
     $('gd-prev').disabled=!prev;$('gd-prev').dataset.day=prev||'';$('gd-next').disabled=!next;$('gd-next').dataset.day=next||'';
     $('gd').innerHTML=Array.from({length:7},(_,i)=>{const d=shift(m,i);return `<button type="button" data-day="${d}"${d===day?' aria-current="date"':''}><span>星期${'一二三四五六日'[i]}</span><span>${d.slice(5)}</span><b>${n[d]||0}场比赛</b></button>`}).join('');
-    $('g-lg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===lg));
     const l=all.filter(g=>dayOf(g.t)===day).map(x.view),me=++turn;
     const row=(t,s,o,w)=>`<span class="gr${w?' w':''}">${logo('nfl',t,x.on)}<b>${nm(t)}</b><strong>${s??''}</strong></span>`;
     $('gc').innerHTML=l.map(g=>{const d=done(g),a=row(g.a,d?g.as:null,0,d&&g.as>g.hs),h=row(g.h,d?g.hs:null,0,d&&g.hs>g.as),b=boxes[g.id];
@@ -64,9 +63,9 @@ const Center=(()=>{
     fumbles:'掉球',fumblesLost:'丢失',fumblesRecovered:'夺回',totalTackles:'擒抱',soloTackles:'单独擒抱',sacks:'擒杀',tacklesForLoss:'负码擒抱',passesDefended:'破坏传球',QBHits:'击中四分卫',defensiveTouchdowns:'达阵',interceptionYards:'码数',interceptionTouchdowns:'达阵',
     kickReturns:'次数',kickReturnYards:'码数',yardsPerKickReturn:'平均',longKickReturn:'最远',kickReturnTouchdowns:'达阵',puntReturns:'次数',puntReturnYards:'码数',yardsPerPuntReturn:'平均',longPuntReturn:'最远',puntReturnTouchdowns:'达阵',
     'fieldGoalsMade/fieldGoalAttempts':'射门',fieldGoalPct:'命中率',longFieldGoalMade:'最远','extraPointsMade/extraPointAttempts':'附加分',totalKickingPoints:'得分',punts:'次数',puntYards:'码数',grossAvgPuntYards:'平均',touchbacks:'回阵',puntsInside20:'20码内',longPunt:'最远',
-    atBats:'打数',runs:'得分',hits:'安打',RBIs:'打点',homeRuns:'全垒打',walks:'保送',strikeouts:'三振',pitches:'用球数',avg:'打击率',onBasePct:'上垒率',slugAvg:'长打率','fullInnings.partInnings':'局数',earnedRuns:'自责分','pitches-strikes':'球数-好球',ERA:'防御率'};
+    atBats:'打数',runs:'得分',hits:'安打',RBIs:'打点',homeRuns:'全垒打',walks:'保送',strikeouts:'三振',pitches:'用球数',avg:'打击率',onBasePct:'上垒率',slugAvg:'长打率','fullInnings.partInnings':'局数',earnedRuns:'自责分','pitches-strikes':'球-好球',ERA:'防御率'};
   const CAT=[['passing','传球'],['rushing','冲球'],['receiving','接球'],['defensive','防守'],['interceptions','抄截'],['fumbles','掉球'],['kicking','射门'],['punting','弃踢'],['kickReturns','开球回攻'],['puntReturns','弃踢回攻'],['batting','打者'],['pitching','投手']];
-  const PIT={runs:'失分',hits:'被安打',homeRuns:'被全垒打'},RED=new Set('passingYards rushingYards receivingYards totalTackles sacks hits RBIs homeRuns strikeouts'.split(' '));
+  const PIT={runs:'失分',hits:'被安打',homeRuns:'全垒打'},RED=new Set('passingYards rushingYards receivingYards totalTackles sacks hits RBIs homeRuns strikeouts'.split(' '));
   const POS={LF:'左外野',CF:'中外野',RF:'右外野','1B':'一垒','2B':'二垒','3B':'三垒',SS:'游击',C:'捕手',DH:'指定打击',PH:'代打',PR:'代跑',P:'投手',SP:'投手',RP:'投手'};
   function table(b,side){
     const M=!!b.rhe,has=CAT.filter(([c])=>b.players[side].some(p=>p.s[c])),keys=c=>Object.keys(b.players[side].find(p=>p.s[c]).s[c]).filter(k=>KEY[k]&&!(c==='pitching'&&k==='pitches'));
@@ -74,7 +73,7 @@ const Center=(()=>{
     return `<table class="gx"><colgroup><col class="c1">${M?'<col class="c2">':''}</colgroup>${has.map(([c,name])=>{
       const l=b.players[side].filter(p=>p.s[c]),K=keys(c),max={};for(const k of K)if(RED.has(k)&&l.length>1&&!(c==='batting'&&k==='strikeouts')&&!(c==='pitching'&&k!=='strikeouts'))max[k]=Math.max(...l.map(p=>num(p.s[c][k])));
       const T=b.tot?.[side]?.[c];
-      return `<tbody><tr class="hh"><th scope="col">${name}</th>${M?'<th scope="col">位置</th>':''}${K.map(k=>`<th scope="col">${c==='pitching'&&PIT[k]||KEY[k]}</th>`).join('')}${pad(K.length)}</tr>${l.map(p=>`<tr><th scope="row">${esc(p.name)}</th>${M?`<td>${c==='pitching'?'投手':POS[p.pos]||esc(p.pos||'')}</td>`:''}${K.map(k=>`<td${max[k]>0&&num(p.s[c][k])===max[k]?' class="hi"':''}>${esc(p.s[c][k])}</td>`).join('')}${pad(K.length)}</tr>`).join('')}${T&&l.length>1?`<tr class="sum"><th scope="row">统计</th>${M?'<td></td>':''}${K.map(k=>`<td>${esc(T[k]??'')}</td>`).join('')}${pad(K.length)}</tr>`:''}</tbody>`}).join('')}</table>`}
+      return `<tbody><tr class="hh"><th scope="col">${name}</th>${M?'<th scope="col">位置</th>':''}${K.map(k=>`<th scope="col">${c==='pitching'&&PIT[k]||KEY[k]}</th>`).join('')}${pad(K.length)}</tr>${l.map(p=>`<tr><th scope="row" title="${esc(p.name)}">${esc(p.name)}</th>${M?`<td>${c==='pitching'?'投手':POS[p.pos]||esc(p.pos||'')}</td>`:''}${K.map(k=>`<td${max[k]>0&&num(p.s[c][k])===max[k]?' class="hi"':''}>${esc(p.s[c][k])}</td>`).join('')}${pad(K.length)}</tr>`).join('')}${T&&l.length>1?`<tr class="sum"><th scope="row">统计</th>${M?'<td></td>':''}${K.map(k=>`<td>${esc(T[k]??'')}</td>`).join('')}${pad(K.length)}</tr>`:''}</tbody>`}).join('')}</table>`}
   let sid='';
   function stats(){
     const g=x.hero();if(!g){$('gs-in').innerHTML='<p class="none">还没有可以查看的比赛。</p>';$('gs-day').innerHTML=$('gs-side').innerHTML='';return}
@@ -91,18 +90,19 @@ const Center=(()=>{
       const [y,mo,da]=d.split('-').map(Number);
       $('gs-in').innerHTML=`<div class="gh">${team(g.a,g.as,'away','客队')}<em>${status(g)}</em>${team(g.h,g.hs,'home','主队')}</div><p class="gm2"><span>开赛：${y}年${mo}月${da}日 ${clock(g.t)}</span>${dur?`<span>耗时：${dur[1]}小时${+dur[2]}分</span>`:''}${i.venue||g.st?`<span>球场：${esc(i.venue||g.st)}</span>`:''}${i.crowd?`<span>上座：${i.crowd}人</span>`:''}</p>
         <div class="gq"><div>${lines(g,b)}</div><div class="ga">${act('stats','数据统计',g.id,true)}${act('match','比赛战报',g.id)}${act('talk','打分评论',g.id)}${watchLink(g)}</div></div>`
-        +(b?[['away',g.a],['home',g.h]].map(([k,t])=>`<section><h2>${logo('nfl',t,x.on)}${nm(t)}</h2><div class="gw">${table(b,k)}</div></section>`).join('')+`<p class="tip">红色数字为本队最高。${g.lg?'打击率、上垒率、长打率和防御率为 ESPN 提供的累计数据。':''}</p>`:`<p class="none">${msg}</p>`)};
+        +(b?[['away',g.a],['home',g.h]].map(([k,t])=>`<section><h2>${nm(t)}（${k==='away'?'客队':'主队'}）</h2><div class="gw">${table(b,k)}</div></section>`).join('')+`<p class="tip">红色数字为本队最高。${g.lg?'打击率、上垒率、长打率和防御率为 ESPN 提供的累计数据。':''}</p>`:`<p class="none">${msg}</p>`)};
     draw(boxes[g.id],x.on?'正在读取这场比赛的数据…':'网页预览版读不到单场数据。');
     const talk=Match.list(g.id).slice(-5).reverse(),near=t=>list().filter(q=>q.hs!=null&&(q.a===t||q.h===t)&&q.t<=g.t).slice(-5).reverse().map(q=>{const me=q.a===t,s=me?q.as:q.hs,o=me?q.hs:q.as;return `<button type="button" data-id="${esc(q.id)}" data-to="stats"><span>${dayOf(q.t).slice(5)}</span><span>${me?'客':'主'} 对${nm(me?q.h:q.a)}</span><b class="${s>o?'w':''}">${s>o?'胜':s<o?'负':'平'} ${s}-${o}</b></button>`}).join('');
     $('gs-side').innerHTML=`<section class="box"><h2>本场评论<button type="button" data-id="${esc(g.id)}" data-to="talk">去打分评论 ›</button></h2>${talk.map(c=>`<p class="gt2"><b>${esc(c.n)}</b>${c.pn?`评${esc(c.pn)}`:''}：${esc(c.x)}</p>`).join('')||'<p class="tip">还没有评论。</p>'}</section>${[g.a,g.h].map(t=>`<section class="box near"><h2><span class="tm">${logo('nfl',t,x.on)}${nm(t)}近期战绩</span></h2>${near(t)}</section>`).join('')}`;
     if(x.on)load(g).then(b=>{if(me===turn&&(b||first||!boxes[g.id]))draw(b,'没能读取这场比赛的数据，请检查网络后点右上角“刷新”。')})}
 
-  const draw=v=>{if(!x)return;v=v||document.body.dataset.view;if(v==='games')games();else if(v==='stats')stats()};
+  const draw=v=>{if(!x)return;$('g-lg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===x.lg()));v=v||document.body.dataset.view;if(v==='games')games();else if(v==='stats')stats()};
   function init(ctx){x=ctx;
     const go=e=>{const b=e.target.closest('[data-day]');if(!b||!b.dataset.day)return;const strip=b.parentElement.id==='gd';day=b.dataset.day;games();if(strip)$('gd').querySelector('[aria-current]')?.focus({preventScroll:true})};
     $('gd').onclick=go;$('gd-prev').onclick=go;$('gd-next').onclick=go;
     $('g-lg').onclick=e=>{const b=e.target.closest('[data-lg]');if(b)x.setLg(b.dataset.lg)};
     const by=n=>$('gs-day').scrollBy({left:n*$('gs-day').clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-    $('gs-prev').onclick=()=>by(-1);$('gs-next').onclick=()=>by(1)}
+    $('gs-prev').onclick=()=>by(-1);$('gs-next').onclick=()=>by(1);
+    const weeks=document.querySelectorAll('.week');addEventListener('scroll',()=>weeks.forEach(e=>e.classList.toggle('stuck',scrollY>120&&e.getBoundingClientRect().top<=0)),{passive:true})}
   return {init,draw}
 })();

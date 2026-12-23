@@ -236,11 +236,11 @@ if(typeof document!=='undefined'){
   const VIEW={home:'home',match:'match',talk:'match',shots:'match',schedule:'schedule',results:'schedule',seeds:'rank',mlb:'mlb',games:'games',stats:'stats'};
   function route(){
     const k=location.hash.slice(2),v=VIEW[k]||'home';
-    const want=v==='mlb'?'MLB':v==='home'?'NFL':lg;if(want!==lg){lg=want;pick='';at=0;upAll=false;render()}document.body.dataset.view=v;
+    const want=v==='mlb'?'MLB':v==='home'?'NFL':lg;if(want!==lg){lg=want;pick='';at=0;upAll=false;render()}document.body.dataset.view=v;document.body.classList.toggle('dp',v!=='home'&&v!=='mlb');
     document.querySelectorAll('[data-v]').forEach(e=>e.classList.toggle('off',!e.dataset.v.split(' ').includes(v)));
     const mark=(e,on)=>on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'),two=['talk','results'];
     $('sub-home').hash=lg==='MLB'?'#/mlb':'#/home';document.querySelectorAll('[data-lg][href]').forEach(a=>mark(a,a.dataset.lg===lg));
-    $('sub').querySelectorAll('a').forEach(a=>{const h=a.hash.slice(2);mark(a,two.includes(h)||two.includes(k)?h===k:VIEW[h]===(v==='stats'?'games':v))});
+    document.querySelectorAll('#sub a,.tabs a').forEach(a=>{const h=a.hash.slice(2);mark(a,two.includes(h)||two.includes(k)?h===k:VIEW[h]===(v==='stats'?'games':v))});
     Rank.mode(lg,true);if(v!=='home'&&v!=='mlb')strip(true);Center.draw(v);
     if(k==='talk'||k==='results')$(k).scrollIntoView();else scrollTo(0,0);if((v==='home'||v==='mlb')&&data)refreshCounts()}
   const refreshCounts=()=>document.querySelectorAll('[data-cnt]').forEach(e=>{e.textContent=cnt(e.dataset.cnt)});
