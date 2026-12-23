@@ -6,4 +6,5 @@ for v in classic-red us-dark; do
   echo "== $v"
   node tests/data.test.js "$PWD/$v"
   node tests/live.test.js "$PWD/$v"
+  node tests/box.test.js "$PWD/$v"
 done

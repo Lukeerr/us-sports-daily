@@ -8,7 +8,7 @@
 
 | 文件夹 | 样式 |
 | --- | --- |
-| `classic-red/` | 红白门户版：轮播焦点图、两栏战报、本周最佳、赛季球员榜、球队专区 |
+| `classic-red/` | 红白门户版：轮播焦点图、两栏战报、本周最佳、赛季球员榜、球队专区，以及按星期查看的比赛中心和单场数据统计页 |
 | `us-dark/` | 黑色美国版：比分卡片、头条大图、首页球员打分、ESPN 新闻信息流 |
 
 两版功能相同的部分：实时比分、赛程赛果、排行、比赛得分表、横向对比柱状图、球员打分和评论、直播入口。
@@ -46,5 +46,5 @@
 ## 数据和版权
 
 - 赛程历史数据来自 [nflverse](https://github.com/nflverse/nfldata)；实时比分、统计、新闻和图片来自 ESPN。仓库里不保存任何比赛照片、球员头像或队标，页面打开时才从原网站加载，版权归原权利人所有。
-- 标题字体为[得意黑](https://github.com/atelier-anchor/smiley-sans)，使用 SIL Open Font License 1.1，全文见 `OFL-SmileySans.txt`。
+- 字体为 [Noto Sans SC](https://github.com/notofonts/noto-cjk) 和 [Barlow Condensed](https://github.com/jpt/barlow)，使用 SIL Open Font License 1.1，全文见 `OFL-NotoSansSC.txt` 和 `OFL-BarlowCondensed.txt`。网页只带用到的字，由 `tools/fonts.py` 生成。
 - 本项目与 NFL、MLB、ESPN、腾讯体育、虎扑、Bleacher Report 均无关联。公开发布或商用前，需要另外取得数据和图片授权。

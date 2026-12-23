@@ -95,5 +95,6 @@ const Match=(()=>{
       $('say-msg').innerHTML='已删除。<button type="button" id="undo">撤销</button>';const gid=game.id;
       $('undo').onclick=()=>{reload();(store[gid]??={ratings:[],comments:[]}).comments.splice(i,0,c);save();$('say-msg').textContent='已恢复。';if(game.id===gid)drawComments()}}}
   const count=id=>store[id]?.comments?.length||0;
-  return {show,init,count,online:false};
+  const list=id=>store[id]?.comments||[];
+  return {show,init,count,list,online:false};
 })();

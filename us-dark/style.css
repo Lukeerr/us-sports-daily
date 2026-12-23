@@ -1,12 +1,13 @@
-@font-face{font-family:Smiley;src:url(SmileySans.woff2) format("woff2");font-display:swap}
-:root{color-scheme:dark;--bg:#000;--card:#1a1a1a;--ink:#fff;--mute:#a6a6a6;--line:#303030;--soft:#262626;--red:#ff4b55;--btn:#d6202c;--team:#1a1a1a;--num:"DIN Alternate","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;--cond:"DIN Condensed","Bahnschrift Condensed","Arial Narrow",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+@font-face{font-family:"Daily Sans";src:url(NotoSansSC.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Daily Cond";src:url(BarlowCondensed.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--sans:"Daily Sans","Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;color-scheme:dark;--bg:#000;--card:#1a1a1a;--ink:#fff;--mute:#a6a6a6;--line:#303030;--soft:#262626;--red:#ff4b55;--btn:#d6202c;--team:#1a1a1a;--num:Arial,Helvetica,var(--sans);--cond:"Daily Cond","Arial Narrow",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden],.off{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);overflow-x:clip}
 h1,h2,h3,h4,p,ol{margin:0;padding:0}a{color:inherit;text-decoration:none}a:hover{color:var(--red)}button,select{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .wrap{max-width:1272px;margin:auto;padding-inline:16px}
 /* 顶部 */
-#nav{background:#000;position:sticky;top:0;z-index:9}#nav .wrap{display:flex;align-items:center;height:64px;gap:28px}h1{font:400 26px/1 Smiley,"PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap}h1 a{background:#fff;color:#000;padding:7px 12px 8px;display:block}h1 a:hover{color:#000;background:#dedede}
+#nav{background:#000;position:sticky;top:0;z-index:9}#nav .wrap{display:flex;align-items:center;height:64px;gap:28px}h1{font:900 23px/1 var(--sans);white-space:nowrap}h1 a{background:#fff;color:#000;padding:7px 12px 8px;display:block}h1 a:hover{color:#000;background:#dedede}
 nav{display:flex}#nav nav{gap:30px;align-self:stretch}#nav nav a{display:flex;align-items:center;font-size:20px;font-weight:700;color:#a6a6a6;border-block:3px solid transparent;white-space:nowrap}#nav nav a:hover{color:#fff}#nav nav a[aria-current]{color:#fff;border-bottom-color:#fff}
 #reload{margin-left:auto;height:34px;border:1px solid #5a5a5a;border-radius:8px;background:none;padding:0 16px;font-size:14px}#reload:hover:enabled{border-color:#fff}#reload:disabled{opacity:.5}
 #sub{background:#1a1a1a;margin-bottom:22px}#sub nav{gap:26px;height:44px;align-items:center}#sub a{font-size:15px;font-weight:700;color:#a6a6a6;white-space:nowrap;line-height:44px}#sub a:hover,#sub a[aria-current]{color:#fff}#status{margin-left:auto;font-size:12px;color:#a6a6a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -75,4 +76,4 @@ footer{background:#111;color:var(--mute);font-size:12px;line-height:20px;padding
 @media(max-width:1080px){.cols{grid-template-columns:minmax(0,1fr) 260px;gap:24px}#top2{grid-template-columns:minmax(0,1fr)}.pc{flex-basis:calc((100% - 32px)/3)}.card2{grid-template-columns:200px minmax(0,1fr)}.talk{grid-template-columns:minmax(0,1fr)}#cards,#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#status{display:none}}
 @media(max-width:760px){.cols,.cmp,#players,#lead,#heads{grid-template-columns:minmax(0,1fr)}.pc{flex-basis:70%}#nav nav{overflow-x:auto}#sub nav{overflow-x:auto}.card2{grid-template-columns:minmax(0,1fr)}.nx{grid-template-columns:52px minmax(0,1fr) 20px minmax(0,1fr);padding-inline:0}.nx .watch{grid-column:1/-1}.head{font-size:30px}}
 @media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}#reload,#nav nav,#sub,#float,#sl,#sr,#zone-box h2 select,.strip>button,.watch,.act,#say,.say,.more,#comments button{display:none!important}.strip{display:block}#ticker{flex-wrap:wrap}.box,.grp,.card,tr{break-inside:avoid}}
-#slide-in [data-by]::after{content:attr(data-by);position:absolute;z-index:1;left:16px;bottom:10px;font:12px/14px "PingFang SC","Microsoft YaHei",sans-serif;opacity:.85}
+#slide-in [data-by]::after{content:attr(data-by);position:absolute;z-index:1;left:16px;bottom:10px;font:12px/14px var(--sans);opacity:.85}

@@ -203,7 +203,7 @@ if(typeof document!=='undefined'){
     coming();best();stars();zone();Rank.base(data.stand);
     const left=Math.ceil((etToUtc('2027-03-24','20:00')-Date.now())/864e5);
     $('mlb').innerHTML=`<div class="cd">${left>0?`<b>${left}</b><div><h3>天后 MLB 原定揭幕</h3><p>联盟自 12 月 2 日起停摆，截至 12 月 17 日谈判预计 1 月恢复，开赛日（美国时间 3 月 24 日）可能推迟。</p></div>`:'<p>MLB 新赛季赛程以联盟公布为准。</p>'}</div>`;
-    poster();if(LOCAL)cardPhotos();
+    poster();if(LOCAL)cardPhotos();Center.draw();
   }
   function show(d){if(lg==='MLB')mday=d===days().at(-1)?'':d;else day=d;pick='';at=0;render()}
   function use(msg){const next=build(...csv,board),latest=!data||day===data.days.at(-1);data=next;if(latest||!data.days.includes(day)){day=data.days.at(-1);if(!latest)pick=''}note=msg;render()}
@@ -226,26 +226,26 @@ if(typeof document!=='undefined'){
   async function tick(){
     if(document.hidden)return;const old=data.done.length;
     if(mlb.some(g=>g.live||(g.hs==null&&Math.abs(g.t-Date.now())<9e5)))await loadMLB().then(l=>{mlb=l;if(lg==='MLB')render()},()=>{});
-    try{await boards();const next=build(...csv,board);if(lg==='MLB')data=next;else if(next.done.length!==old)use(note);else{data=next;strip();coming();if(lively().length){feed();cardPhotos()}if(hero()?.live)poster()}
+    try{await boards();const next=build(...csv,board);if(lg==='MLB')data=next;else if(next.done.length!==old)use(note);else{data=next;strip();coming();if(lively().length){feed();cardPhotos()}if(hero()?.live)poster();Center.draw()}
       $('status').textContent=`比分更新于 ${clock(Date.now())}（北京时间）。`}catch{}
     plan()}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LOCAL&&!$('reload').disabled)tick()});
   const go=n=>show(days()[days().indexOf(cur())+n]||cur());
   $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('day').onchange=e=>show(e.target.value);$('reload').onclick=refresh;
   // 栏目切换：地址栏的 # 决定显示哪一栏
-  const VIEW={home:'home',match:'match',talk:'match',shots:'match',schedule:'schedule',results:'schedule',seeds:'rank',mlb:'mlb'};
+  const VIEW={home:'home',match:'match',talk:'match',shots:'match',schedule:'schedule',results:'schedule',seeds:'rank',mlb:'mlb',games:'games',stats:'stats'};
   function route(){
     const k=location.hash.slice(2),v=VIEW[k]||'home';
     const want=v==='mlb'?'MLB':v==='home'?'NFL':lg;if(want!==lg){lg=want;pick='';at=0;upAll=false;render()}document.body.dataset.view=v;
     document.querySelectorAll('[data-v]').forEach(e=>e.classList.toggle('off',!e.dataset.v.split(' ').includes(v)));
     const mark=(e,on)=>on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'),two=['talk','results'];
     $('sub-home').hash=lg==='MLB'?'#/mlb':'#/home';document.querySelectorAll('[data-lg][href]').forEach(a=>mark(a,a.dataset.lg===lg));
-    $('sub').querySelectorAll('a').forEach(a=>{const h=a.hash.slice(2);mark(a,two.includes(h)||two.includes(k)?h===k:VIEW[h]===v)});
-    Rank.mode(lg,true);if(v!=='home'&&v!=='mlb')strip(true);
+    $('sub').querySelectorAll('a').forEach(a=>{const h=a.hash.slice(2);mark(a,two.includes(h)||two.includes(k)?h===k:VIEW[h]===(v==='stats'?'games':v))});
+    Rank.mode(lg,true);if(v!=='home'&&v!=='mlb')strip(true);Center.draw(v);
     if(k==='talk'||k==='results')$(k).scrollIntoView();else scrollTo(0,0);if((v==='home'||v==='mlb')&&data)refreshCounts()}
   const refreshCounts=()=>document.querySelectorAll('[data-cnt]').forEach(e=>{e.textContent=cnt(e.dataset.cnt)});
   addEventListener('hashchange',route);
-  const choose=e=>{const b=e.target.closest('[data-id]');if(!b)return;pick=b.dataset.id;poster();const to='#/'+(b.dataset.to||'match');location.hash===to?route():location.hash=to};for(const i of ['news','side','best'])$(i).onclick=choose;
+  const choose=e=>{const b=e.target.closest('[data-id]');if(!b)return;pick=b.dataset.id;poster();const to='#/'+(b.dataset.to||'match');location.hash===to?route():location.hash=to};for(const i of ['news','side','best','games-v','stats-v'])$(i).onclick=choose;
   const team=t=>{if(!t)return;zones[lg]=[t,...zones[lg].filter(x=>x!==t)].slice(0,4);zone()};
   $('zone-box').onclick=e=>{const b=e.target.closest('[data-team]');b?team(b.dataset.team):choose(e)};$('zone-all').onchange=e=>team(e.target.value);
   // 焦点图每 5 秒换一张，鼠标或键盘停在上面、页面不在前台时暂停
@@ -257,6 +257,7 @@ if(typeof document!=='undefined'){
   $('hl').onclick=()=>slide(-1);$('hr').onclick=()=>slide(1);$('up-more').onclick=()=>{upAll=!upAll;coming()};
   // 队标加载失败时留空，不显示破图
   document.addEventListener('error',e=>{if(e.target.closest?.('.logo,.hs'))e.target.remove()},true);Rank.init();Rank.watch(()=>{if(data)stars()});
+  Center.init({on:LOCAL,lg:()=>lg,games:()=>lg==='MLB'?mlb:data.games,view,hero,star,extra,record:(t,at)=>record(data,t,at).s,setLg:k=>{if(k===lg)return;lg=k;pick='';at=0;upAll=false;render();route()}});
   Match.online=LOCAL;Match.init();
   use('');route();
   // 在 claude.ai 上预览时外部请求会被拦截，直接显示快照

@@ -27,7 +27,7 @@ MLB
 没有现场图的比赛，由 photo.js 从维基共享资源查找自由授权的资料图，并标注作者和授权。
 
 字体
-标题字体为得意黑（Smiley Sans），使用 SIL Open Font License 1.1 授权，见 https://scripts.sil.org/OFL 。
+字体为思源黑体（Noto Sans SC）和 Barlow Condensed，使用 SIL Open Font License 1.1 授权，见 https://scripts.sil.org/OFL 。
 
 打分和评论
 只保存在当前电脑的当前浏览器里，不会上传，别人看不到。清除浏览器数据会一并删除。双击打开的网页和插件各存一份，请固定用其中一种。
