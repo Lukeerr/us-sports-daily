@@ -10,7 +10,7 @@ for(const l of Object.values(DIVS))for(const c of l)for(const d of c[2])d[1]=d[1
 const Data=(()=>{
   const $=i=>document.getElementById(i),N=v=>parseFloat(String(v??'').replace(/,/g,''))||0,DAY=864e5;
   const WEB='https://site.web.api.espn.com/apis/common/v3/',SITE='https://site.api.espn.com/apis/',PATH={NFL:'football/nfl',MLB:'baseball/mlb'};
-  let x=null,turn=0,cache=new Map,by='conf',who='player',cat=0,sort='',asc=false,page=1,week='',shown='';
+  let x=null,turn=0,cache=new Map,by='conf',who='player',cat=0,sort='',asc=false,page=1,week='',shown='',yr=0;
   const L=()=>x.lg(),M=()=>L()==='MLB';
   // 同一地址 5 分钟内不重复读取
   function get(u){const c=cache.get(u);if(c&&Date.now()-c.at<3e5)return c.p;
@@ -105,24 +105,26 @@ const Data=(()=>{
   const plan=rows=>`<table class="d-t sch"><thead><tr><th scope="col">北京时间</th><th scope="col">客队</th><th scope="col"></th><th scope="col">主队</th><th scope="col">轮次</th><th scope="col">相关</th></tr></thead>${rows}</table>`;
   const month=async ym=>{const g=parseMLB(await site(`scoreboard?dates=${ym}&limit=500`,'MLB'));x.add(g);return g};
   // 单支球队的整季赛程：MLB 从 ESPN 读取，NFL 用本页已有的赛程
-  async function season(t){
+  // 休赛期默认看刚结束的赛季，年份取最近一场打完的比赛
+  const lastYear=()=>+dayOf(x.games('MLB').filter(g=>g.hs!=null).at(-1)?.t||Date.now()).slice(0,4);
+  async function season(t,y=lastYear()){
     if(lgOf(t)==='NFL')return x.games('NFL').filter(g=>g.a===t||g.h===t);
-    const d=await site(`teams/${api(t)}/schedule?seasontype=2`,'MLB');
+    const d=await site(`teams/${api(t)}/schedule?season=${y}&seasontype=2`,'MLB');
     const l=parseMLB({events:(d.events||[]).map(e=>({...e,season:{type:2},competitions:e.competitions?.slice(0,1).map(c=>({...c,competitors:c.competitors.map(q=>({...q,score:typeof q.score==='object'?q.score?.displayValue:q.score}))}))}))});
     d.events?.forEach(e=>{const g=l.find(g=>g.id==='m'+e.id);if(g)g.st=e.competitions?.[0]?.venue?.fullName||''});x.add(l);return l}
   function schedule(arg){
     const t=team(arg),all=()=>x.games().filter(g=>!g.off||L()==='NFL');
     if(shown!==L()+'sched'){shown=L()+'sched';week=''}
-    if(!week){const l=all(),n=l.find(g=>g.hs==null&&g.t>Date.now()-6*36e5)||l.at(-1);week=mon(dayOf(n?n.t:Date.now()))}
+    if(!week){const l=all(),n=l.find(g=>g.hs==null&&g.t>Date.now()-6*36e5&&g.t<Date.now()+14*DAY)||l.filter(g=>g.hs!=null).at(-1);week=mon(dayOf(n?n.t:Date.now()))}
     const nav=t?`<h2 class="d-h">${long(t)}赛程<span><a href="${url('team',t)}">球队资料 ›</a><a href="#/schedule">全部球队 ›</a></span></h2>`:`<div class="d-wk"><button type="button" data-wk="-7">‹ 前七天</button><b>${week.slice(0,4)}年${md(week)} 至 ${md(shift(week,6))}</b><button type="button" data-wk="7">后七天 ›</button><label>跳到日期<input type="date" id="d-day" value="${week}"></label></div>`;
     box().innerHTML=`<div class="d-l">${aside('schedule',t)}<div>${nav}<div id="d-in"></div></div></div>`;
     const draw=l=>{const g={};for(const q of l)(g[t?dayOf(q.t).slice(0,7):dayOf(q.t)]??=[]).push(q);const k=Object.keys(g).sort();
-      return k.length?plan(k.map(d=>`<tbody><tr class="dd"><th colspan="6" scope="rowgroup">${t?`${d.slice(0,4)}年${+d.slice(5)}月`:label(d).replace('周','星期')}</th></tr>${g[d].sort((a,b)=>a.t-b.t).map(q=>line(q,!!t)).join('')}</tbody>`).join('')):none(`这一周没有${L()}比赛，可以点“前七天”往前翻。`)};
+      return k.length?plan(k.map(d=>`<tbody><tr class="dd"><th colspan="6" scope="rowgroup">${t?`${d.slice(0,4)}年${+d.slice(5)}月`:label(d).replace('周','星期')}</th></tr>${g[d].sort((a,b)=>a.t-b.t).map(q=>line(q,!!t)).join('')}</tbody>`).join('')):none(t?'这个赛季的赛程还没有公布。':`这一周没有${L()}比赛，可以点“前七天”往前翻。`)};
     const cut=l=>l.filter(g=>{const d=dayOf(g.t);return d>=week&&d<=shift(week,6)});
     if(!M()){turn++;$('d-in').innerHTML=draw(t?all().filter(g=>g.a===t||g.h===t):cut(all()));return}
     if(!x.on){turn++;$('d-in').innerHTML=draw(t?all().filter(g=>g.a===t||g.h===t):cut(all()));return}
     // MLB 的日期按美国时间归档，跨月的一周要读两个月
-    fill($('d-in'),async()=>{if(t)return draw(await season(t));const l=await Promise.all([...new Set([shift(week,-1),shift(week,6)].map(d=>d.slice(0,7).replace('-','')))].map(month));return draw(cut([...new Map(l.flat().map(g=>[g.id,g])).values()]))})}
+    fill($('d-in'),async()=>{if(t){const y=lastYear(),on=yr===y+1?yr:y;return seg([[y,y+'赛季'],[y+1,y+1+'赛季']],on,'yr')+draw(await season(t,on).catch(e=>{if(on===y)throw e;return []}))}const l=await Promise.all([...new Set([shift(week,-1),shift(week,6)].map(d=>d.slice(0,7).replace('-','')))].map(month));return draw(cut([...new Map(l.flat().map(g=>[g.id,g])).values()]))})}
 
   /* 球队 */
   const team=a=>{const t=(a||'').replace('m-','m:');return TEAM[t]&&CITY[lgOf(t)][bare(t)]?t:''};
@@ -135,7 +137,7 @@ const Data=(()=>{
     const t=team(arg);if(!t)return teams();const b=bare(t),conf=DIVS[L()].find(c=>c[2].some(d=>d[1].includes(b)));
     box().innerHTML=`<p class="crumb"><a href="#/teams">球队</a><span>›</span><b>${long(t)}</b></p><div class="d-r"><div><div class="d-top"><h2>${long(t)}<small>${city(t)[1]}</small></h2><nav aria-label="球队栏目"><a href="${url('schedule',t)}">赛程</a><a href="${url('players',t)}">球员</a></nav></div><div id="d-in"></div></div><aside id="d-side" class="box"><h2>${conf[0]}战绩</h2><div></div></aside></div>`;
     fill($('d-in'),async()=>{
-      const [T,S,G,R]=(await Promise.allSettled([table(),teamStats(),season(t),site(`teams/${api(t)}/roster`)])).map(r=>r.value);
+      const [T,S,G,R]=(await Promise.allSettled([table(),teamStats(),Promise.all([season(t),lgOf(t)==='MLB'?season(t,lastYear()+1).catch(()=>[]):[]]).then(r=>r.flat()),site(`teams/${api(t)}/roster`)])).map(r=>r.value);
       if(!T&&!S&&!R)throw Error('球队数据都没读到');
       const g=(G||[]).filter(g=>!g.off).sort((p,q)=>p.t-q.t),r=T?.[t],home=[...g].reverse().find(q=>q.h===t&&q.st)?.st,co=R?.coach?.[0],done=g.filter(q=>q.hs!=null).slice(-5).reverse(),next=g.filter(q=>q.hs==null&&!q.live&&q.t>Date.now()).slice(0,5);
       const info=[['分区',divOf(t)],['战绩',r&&wl(r)],['主场',home&&esc(home)],['主教练',co&&esc(`${co.firstName} ${co.lastName}`)],['主场战绩',r?.home],['客场战绩',r?.road],['目前状态',r&&streak(r.k)],['净胜分',r?.n]].filter(e=>e[1]);
@@ -225,6 +227,7 @@ const Data=(()=>{
       else if(d.sort){asc=sort===d.sort?!asc:!!d.low;sort=d.sort;page=1;ranks()}
       else if(d.pg){page=+d.pg;ranks();scrollTo(0,0)}
       else if(d.wk){week=shift(week,+d.wk);back=`[data-wk="${d.wk}"]`;schedule()}
+      else if(d.yr){yr=+d.yr;schedule(args[0])}
       else if(d.round){round=+d.round;back=`[data-round="${round}"]`;draft()}
       if(back)box().querySelector(back)?.focus({preventScroll:true})})}
   // 地址里带了球队或球员时，由它决定显示哪个联盟
