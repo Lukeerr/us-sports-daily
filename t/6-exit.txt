@@ -1,3 +1,1 @@
-    topResumedActivity=ActivityRecord{5258e3c u0 io.github.lukeerr.usdaily/.MainActivity t8}
-      state=RESUMED delayedResume=false finishing=false
-  Resumed activities in task display areas (from top to bottom):
+      topResumedActivity=ActivityRecord{ee314f1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
