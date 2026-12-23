@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>美式体育日报</title>
+<meta name="claude:search" content="电脑端的 NFL 和 MLB 体育新闻站，黑底美式版面：横向比分卡片、头条大图、热门球员打分卡片、头条新闻、信息流和热门话题。比赛页有得分表、对比柱状图、球员打分和评论。">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css"></head><body>
+<header id="nav"><div class="wrap"><h1><a href="#/home">美式体育日报</a></h1><nav aria-label="频道"><a href="#/home" data-lg="NFL">NFL 橄榄球</a><a href="#/mlb" data-lg="MLB">MLB 棒球</a><a href="https://sports.qq.com/kbsweb/index.htm#nfl" target="_blank" rel="noopener noreferrer">NFL 直播</a></nav><button id="reload">刷新</button></div></header>
+<div id="sub"><nav class="wrap" aria-label="栏目"><a href="#/home" id="sub-home">首页</a><a href="#/schedule">赛程</a><a href="#/results">比分</a><a href="#/seeds">排名</a><a href="#/match">比赛数据</a><a href="#/talk">打分评论</a><p id="status" role="status"></p></nav></div>
+<div class="wrap" id="strip-box"><p class="cap" id="strip-h"></p><div class="strip"><button id="hl" aria-label="向左翻">‹</button><div id="ticker" tabindex="-1"></div><button id="hr" aria-label="向右翻">›</button></div></div>
+<main class="wrap">
+<div class="cols" data-v="home mlb"><div id="news">
+<div class="title"><i id="badge"></i><h2 id="lg-name"></h2></div>
+<div id="top2"><div id="hero"></div><div id="side-list"></div></div>
+<section class="box" id="rate-box"><div class="bh"><h3>热门球员打分</h3><button type="button" id="rl" aria-label="向左翻">‹</button><button type="button" id="rr" aria-label="向右翻">›</button></div><div id="hot"></div></section>
+<section class="box"><h3 id="heads-h"></h3><div id="heads"></div></section>
+<div id="feed"></div><button type="button" id="feed-more">加载更多</button></div>
+<aside><div class="stick"><div id="next"></div><section><h3>最新动态</h3><div id="topics"></div></section></div></aside></div>
+<header id="poster" data-v="match"><div id="photo"></div><div id="lead"></div></header>
+<section id="match" class="box" data-v="match"><h2 class="bar">比赛数据<span id="match-name"></span></h2><div id="data"></div></section>
+<section id="shots" class="box" data-v="match" hidden><h2 class="bar">现场图</h2><div id="gallery"></div></section>
+<section id="talk" class="box" data-v="match"><h2 class="bar">打分和评论<span id="count"></span></h2>
+<div class="talk"><div id="players"></div><div><form id="say"><div class="f2"><label>昵称<input id="nick" maxlength="20" placeholder="匿名" autocomplete="off"></label><label>评论对象<select id="about"></select></label></div><label>评论<textarea id="text" rows="4" maxlength="500"></textarea></label><div class="go"><button>发布评论</button><span id="say-msg" role="status"></span></div><p class="tip">打分和评论只保存在这台电脑的这个浏览器里。换个昵称就能换人打分，再点一次同一颗星可以取消。</p></form><ul id="comments"></ul></div></div></section>
+<section id="schedule" class="box" data-v="schedule"><h2 class="bar">接下来的比赛</h2><div id="upcoming"></div><button type="button" class="more" id="up-more"></button></section>
+<section id="results" class="box" data-v="schedule"><h2 class="bar">赛果<span class="dt"><button id="prev" aria-label="前一比赛日">‹</button><select id="day" aria-label="选择日期"></select><button id="after" aria-label="后一比赛日">›</button></span></h2><div id="cards"></div></section>
+<section id="seeds" class="box" data-v="rank"><h2>数据排行</h2><div class="rank"><div id="rk-lg" role="group" aria-label="联盟"></div><div id="rk-tab" role="group" aria-label="榜单"></div><div id="rk"></div><button type="button" id="rk-more"></button></div><p class="tip" id="rk-note"></p></section>
+</main>
+<div id="mlb" hidden></div><div id="float"><a href="#/talk" aria-label="打分评论"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4a8 8 0 1 1-4 15l-4 1 1-4a8 8 0 0 1 7-12zM8.500 12h.01M12 12h.01M15.500 12h.01" stroke-linecap="round"/></svg></a><button type="button" id="up" aria-label="回到顶部"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h14M12 20V8M6.500 13.500L12 8l5.500 5.500"/></svg></button></div>
+<footer><div class="wrap"><div id="credits"></div>文字由程序根据比分数据自动生成，时间均为北京时间。赛程历史数据来自 <a href="https://github.com/nflverse/nfldata">nflverse</a>，实时比分、队标和排行来自 ESPN，直播链接跳转到 <a href="https://sports.qq.com/NFL/">腾讯体育</a>，MLB 停摆信息来自 <a href="https://worldbaseballnews.org/mlb-lockout/">World Baseball News</a>。比赛现场图、头像和单场统计来自 ESPN，图片版权归 ESPN 及原图片社所有；标为“资料图”的照片来自维基共享资源。公开网页版不显示 ESPN 图片和队标。本页仅作课堂作业展示，不作商用，与各联盟无关联。新闻标题、摘要和配图来自 ESPN，点击跳转原文。版式参考 Bleacher Report，与其无关联。刊名字体为得意黑。</div></footer>
+<script src="snapshot.js"></script><script src="photo.js"></script><script src="gamephoto.js"></script><script src="live.js"></script><script src="news.js"></script><script src="mlb.js"></script><script src="match.js"></script><script src="app.js"></script></body></html>

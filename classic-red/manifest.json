@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"美式体育日报","version":"1.8.0","description":"点击图标打开 NFL 和 MLB 中文日报，自动更新比分。","action":{"default_title":"打开今日日报"},"background":{"service_worker":"bg.js"},"host_permissions":["https://raw.githubusercontent.com/*"],"icons":{"128":"icon.png"}}

@@ -15,6 +15,7 @@
 
 ## 打开
 
+- **在线看**：<https://lukeerr.github.io/us-sports-daily/>。公开网页不显示 ESPN 的照片、头像、新闻图和队标，改用球队色块和维基共享资源的授权照片。本地在网址后加 `?public` 可以预览同样的效果。
 - **直接看**：下载仓库，双击任一版本里的 `index.html`，建议用 Chrome。
 - **装成插件**：打开 `chrome://extensions`，开启“开发者模式”，点“加载已解压的扩展程序”，选择 `classic-red` 或 `us-dark` 文件夹。
 - **打包**：运行 `python3 tools/build.py`，在 `dist/` 里得到单文件网页和插件压缩包。
