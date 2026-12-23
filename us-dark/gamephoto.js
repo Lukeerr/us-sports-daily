@@ -1,7 +1,8 @@
 // 单场比赛数据：按比赛编号读取 ESPN 比赛页的公开数据，整理出现场图地址、逐节得分、球队统计和球员统计。
 // 图片只显示、不保存，版权归 ESPN 及原图片社所有，仅供作业展示，请勿公开发布或商用。
-// 公开网页模式：放在 github.io 上时，不显示 ESPN 的照片、头像、新闻图和联盟队标。本地加 ?public 可以预览这个模式。
-const PUB=typeof location!=='undefined'&&(/\.github\.io$/.test(location.hostname)||/[?&]public\b/.test(location.search));
+// HOSTED：放在 github.io 上，照常联网。PUB：网址加 ?public 时，不显示 ESPN 的照片、头像、新闻图和联盟队标。
+const HOSTED=typeof location!=='undefined'&&/\.github\.io$/.test(location.hostname);
+const PUB=typeof location!=='undefined'&&/[?&]public\b/.test(location.search);
 function parseBox(d){
   const comp=d.header?.competitions?.[0],b=d.boxscore;if(!comp||!b?.teams?.length||!b.players?.length)return null;
   const side={},out={line:{},team:{},players:{away:[],home:[]}};

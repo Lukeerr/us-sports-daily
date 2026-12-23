@@ -63,7 +63,7 @@ function facts(data,gs){const out=[],by=f=>[...gs].sort((x,y)=>f(y)-f(x))[0],add
 if(typeof module!=='undefined')module.exports={parseCSV,etToUtc,bj,build,record,lead,facts,label,dayOf,clock,nm,stage,verb};
 if(typeof document!=='undefined'){
   for(const k in MLB)TEAM['m:'+k]={n:MLB[k],c:MCOL[k]};
-  const $=i=>document.getElementById(i),LOCAL=PUB||/^(file|chrome-extension):$/.test(location.protocol)||window.DEMO;
+  const $=i=>document.getElementById(i),LOCAL=HOSTED||PUB||/^(file|chrome-extension):$/.test(location.protocol)||window.DEMO;
   let data,day,pick='',note='',turn=0,shown='',photoOf='',upAll=false,csv=[SNAP.games,SNAP.standings],board=[];
   const credit=(p,what)=>`${esc(what)}。<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.by)}，${esc(p.lic)}</a>`;
   const espn=g=>g.espn?`<a href="https://www.espn.com/${g.lg?'mlb':'nfl'}/game/_/gameId/${g.espn.replace('m','')}" target="_blank" rel="noopener">图：ESPN</a>`:'';
