@@ -184,7 +184,7 @@ const Data=(()=>{
     if(M()){box().innerHTML=none('棒球选秀没有可用的公开数据。');return}
     box().innerHTML='<div id="d-in"></div>';
     fill($('d-in'),async()=>{
-      const d=await site('draft'),tm=Object.fromEntries(d.teams.map(t=>[t.id,code(t.abbreviation)])),ps=Object.fromEntries(d.positions.map(p=>[p.id,p.abbreviation])),l=d.picks.filter(p=>p.round===round);
+      const d=await site('draft?season='+new Date(x.games('NFL')[0].t).getUTCFullYear()),tm=Object.fromEntries(d.teams.map(t=>[t.id,code(t.abbreviation)])),ps=Object.fromEntries(d.positions.map(p=>[p.id,p.abbreviation])),l=d.picks.filter(p=>p.round===round);
       return `<h2 class="d-h">${d.year} 年 NFL 选秀</h2>${seg(Array.from({length:d.rounds},(_,i)=>[i+1,`第${i+1}轮`]),round,'round')}<div class="gw"><table class="d-t ros"><thead><tr><th scope="col">顺位</th><th scope="col">球队</th><th scope="col">照片</th><th scope="col">球员</th><th scope="col">位置</th><th scope="col">身高</th><th scope="col">体重</th><th scope="col">大学</th></tr></thead><tbody>${l.map(p=>{const a=p.athlete||{},h=/(\d+)'\s*(\d+)/.exec(a.displayHeight||'');return `<tr><td>${p.overall}</td><td>${link(tm[p.teamId]||'')}</td><td>${face(a.headshot?.href)}</td><th scope="row">${a.alternativeId?man(a.alternativeId,a.displayName):esc(a.displayName||'待定')}</th><td>${pos(ps[a.position?.id])}</td><td>${h?cm(+h[1]*12+ +h[2]):'-'}</td><td>${kg(parseFloat(a.displayWeight))}</td><td>${esc(a.team?.shortDisplayName||'-')}</td></tr>`}).join('')}</tbody></table></div>`})}
 
   /* 搜索：球队支持中文和英文，球员由 ESPN 搜索，只认英文名 */

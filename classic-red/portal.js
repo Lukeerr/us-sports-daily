@@ -20,7 +20,7 @@
   function list(){
     const l=feed(),s=l.slice(0,shown);
     $('p-list').innerHTML=s.map(p=>{const n=Match.count(p.g?p.g.id:p.id),b=p.g&&boxes[p.g.id];
-      return `<a class="p-i" href="${postOf(p)}"><span class="im" style="background:${p.g?col(win(p.g)):'#555'}">${p.g?`<i>${nm(win(p.g))}</i>`:'<i>ESPN</i>'}${ON&&(p.pic||pics[p.id])?`<img alt="" src="${esc(p.pic||pics[p.id])}" loading="lazy">`:''}</span><span><b>${esc(p.title)}</b><span class="p-x">${esc(p.g?Story.body(data,p.g,b).join(' '):p.text)}</span><small><span>${n} 回复</span><span>${p.k} ${p.g?'战报':'资讯'}　${dayOf(p.g?p.g.t:p.t).slice(5)}</span></small></span></a>`}).join('');
+      return `<a class="p-i" href="${postOf(p)}"><span class="im" style="background:${p.g?col(win(p.g)):'#555'}">${p.g?`<i>${nm(win(p.g))}</i>`:'<i>ESPN</i>'}${ON&&(p.pic||pics[p.id])?`<img alt="" src="${esc(p.pic||pics[p.id])}" loading="lazy">`:''}</span><span><b>${esc(p.title)}</b><span class="p-x">${esc(p.g?Story.body(data,p.g,b).map(t=>t.replace(/。$/,'')).join('；'):p.text)}</span><small><span>${n} 回复</span><span>${p.k} ${p.g?'战报':'资讯'}　${dayOf(p.g?p.g.t:p.t).slice(5)}</span></small></span></a>`}).join('');
     $('p-more').hidden=shown>=l.length;
     $('p-list').querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove());
     const best=[...data.done.slice(-16)].sort((a,b)=>rank(data,b)-rank(data,a)).map(wrap),out=news.map(n=>({...n,title:'[外媒] '+n.title})),hot=[];for(let i=0;hot.length<10&&(best[i]||out[i]);i++)hot.push(...[best[i],out[i]].filter(Boolean));
