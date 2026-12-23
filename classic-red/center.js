@@ -51,7 +51,7 @@ const Center=(()=>{
     const s=p.s,pick=(c,l)=>l.map(([n,k])=>[n,s[c][k]??'0']);
     if(s.pitching&&num(s.pitching['fullInnings.partInnings'])>=2)return pick('pitching',[['局数','fullInnings.partInnings'],['三振','strikeouts'],['失分','runs'],['被安打','hits']]);
     if(s.batting)return pick('batting',[['安打','hits'],['打点','RBIs'],['全垒打','homeRuns'],['得分','runs']]);
-    if(num(s.passing?.passingYards)>=60)return pick('passing',[['传球码','passingYards'],['达阵','passingTouchdowns'],['成功','completions/passingAttempts'],['抄截','interceptions']]);
+    if(num(s.passing?.passingYards)>=60)return pick('passing',[['传球码','passingYards'],['达阵','passingTouchdowns'],['成功','completions/passingAttempts'],['抄截','interceptions']]).map((e,i)=>i===3&&num(s.rushing?.rushingTouchdowns)?['冲球达阵',s.rushing.rushingTouchdowns]:e);
     const r=s.rushing||{},c=s.receiving||{};
     return [['冲球码',r.rushingYards||0],['接球码',c.receivingYards||0],['达阵',num(r.rushingTouchdowns)+num(c.receivingTouchdowns)],['接球数',c.receptions||0]]}
   function best(D,end){
