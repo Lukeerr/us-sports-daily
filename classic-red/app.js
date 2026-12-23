@@ -186,8 +186,8 @@ if(typeof document!=='undefined'){
     const all=(lg==='MLB'?mlb:data.games).filter(g=>g.hs==null&&!g.live&&!g.off&&g.t>Date.now()-6*36e5).slice(0,32),up=upAll?all:all.slice(0,16),nx={};
     const two=(g,v)=>`<span class="tr2 ${v.hs==null?'':cls(v.as,v.hs)}">${logo('nfl',g.a,LOCAL)}<b>${nm(g.a)}</b><strong>${v.as??'-'}</strong></span><span class="tr2 ${v.hs==null?'':cls(v.hs,v.as)}">${logo('nfl',g.h,LOCAL)}<b>${nm(g.h)}</b><strong>${v.hs??'-'}</strong></span>`;
     const l=[...lively(),...today()];$('hot-n').textContent=`共${l.length}场比赛`;
-    $('games').innerHTML=l.map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}">${two(g,view(g))}</button><span class="sr">${g.live?`<em class="now">${period(g.live)} ${g.live.name==='STATUS_HALFTIME'?'':esc(g.live.clock)}</em>`:g.ot?`<em>${extra(g)}</em>`:''}${watchLink(g)}</span></div>`).join('');
-    $('soon').innerHTML=all.slice(0,Math.max(5,14-l.length)).map(g=>`<div class="sg"><a href="${watch(g).url}" target="_blank" rel="noopener noreferrer">${two(g,g)}</a><span class="sr"><em>${bj(g.t).slice(5,10)} ${g.tbd?'待定':clock(g.t)}</em>${watchLink(g)}</span></div>`).join('')||over().filter(g=>dayOf(g.t)<cur()).slice(-Math.max(5,12-l.length)).reverse().map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}">${two(g,g)}</button><span class="sr"><em>${bj(g.t).slice(5,10)}</em>${watchLink(g)}</span></div>`).join('');$('soon-h').textContent=all.length?'近期比赛':'近期赛果';
+    $('games').innerHTML=l.map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,view(g))}</button><span class="sr">${g.live?`<em class="now">${period(g.live)} ${g.live.name==='STATUS_HALFTIME'?'':esc(g.live.clock)}</em>`:g.ot?`<em>${extra(g)}</em>`:''}${watchLink(g)}</span></div>`).join('');
+    $('soon').innerHTML=all.slice(0,Math.max(5,14-l.length)).map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,g)}</button><span class="sr"><em>${bj(g.t).slice(5,10)} ${g.tbd?'待定':clock(g.t)}</em>${watchLink(g)}</span></div>`).join('')||over().filter(g=>dayOf(g.t)<cur()).slice(-Math.max(5,12-l.length)).reverse().map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,g)}</button><span class="sr"><em>${bj(g.t).slice(5,10)}</em>${watchLink(g)}</span></div>`).join('');$('soon-h').textContent=all.length?'近期比赛':'近期赛果';
     for(const g of up)(nx[g.tbd?`${stage(g)}，时间待定`:label(dayOf(g.t))]??=[]).push(g);
     $('upcoming').innerHTML=Object.entries(nx).map(([d,l])=>`<p class="d">${d}</p>${l.map(g=>`<div class="nx"><time>${g.tbd?'待定':clock(g.t)}</time><span class="tm">${nm(g.a)}${logo('nfl',g.a,LOCAL)}</span><em>对</em><span class="tm">${logo('nfl',g.h,LOCAL)}${nm(g.h)}</span>${watchLink(g)}</div>`).join('')}`).join('')||'<p>暂无已公布的赛程。</p>';
     $('up-more').hidden=all.length<=16;$('up-more').textContent=upAll?'收起':`展开后面 ${all.length-16} 场`}
@@ -242,10 +242,13 @@ if(typeof document!=='undefined'){
     $('sub-home').hash=lg==='MLB'?'#/mlb':'#/home';document.querySelectorAll('[data-lg][href]').forEach(a=>mark(a,a.dataset.lg===lg));
     document.querySelectorAll('#sub a,.tabs a').forEach(a=>{const h=a.hash.slice(2);mark(a,two.includes(h)||two.includes(k)?h===k:VIEW[h]===(v==='stats'?'games':v))});
     Rank.mode(lg,true);if(v!=='home'&&v!=='mlb')strip(true);Center.draw(v);
-    if(k==='talk'||k==='results')$(k).scrollIntoView();else scrollTo(0,0);if((v==='home'||v==='mlb')&&data)refreshCounts()}
+    if(k==='talk'||k==='results')$(k).scrollIntoView();else scrollTo(0,0);if(v==='games')Center.reveal();dodge();if((v==='home'||v==='mlb')&&data)refreshCounts()}
+  // 屏幕较窄时，右下角按钮会挡住首页右侧的比赛列表，列表划过去之后再显示
+  const dodge=()=>{const s=$('side'),r=s.getBoundingClientRect();$('float').classList.toggle('off',s.offsetHeight>0&&innerWidth<1400&&innerWidth>960&&r.bottom>innerHeight-190)};
+  addEventListener('scroll',dodge,{passive:true});addEventListener('resize',dodge);
   const refreshCounts=()=>document.querySelectorAll('[data-cnt]').forEach(e=>{e.textContent=cnt(e.dataset.cnt)});
   addEventListener('hashchange',route);
-  const choose=e=>{const b=e.target.closest('[data-id]');if(!b)return;pick=b.dataset.id;poster();const to='#/'+(b.dataset.to||'match');location.hash===to?route():location.hash=to};for(const i of ['news','side','best','games-v','stats-v'])$(i).onclick=choose;
+  const choose=e=>{const b=e.target.closest('[data-id]');if(!b)return;if(b.dataset.to==='games')Center.find(b.dataset.id);else{pick=b.dataset.id;poster()}const to='#/'+(b.dataset.to||'match');location.hash===to?route():location.hash=to};for(const i of ['news','side','best','games-v','stats-v'])$(i).onclick=choose;
   const team=t=>{if(!t)return;zones[lg]=[t,...zones[lg].filter(x=>x!==t)].slice(0,4);zone()};
   $('zone-box').onclick=e=>{const b=e.target.closest('[data-team]');b?team(b.dataset.team):choose(e)};$('zone-all').onchange=e=>team(e.target.value);
   // 焦点图每 5 秒换一张，鼠标或键盘停在上面、页面不在前台时暂停

@@ -1,7 +1,7 @@
 // 比赛中心（按星期看比分、逐节得分、本场之最）和单场数据统计页。
 const Center=(()=>{
   const $=i=>document.getElementById(i),num=v=>parseFloat(v)||0,DAY=864e5;
-  let x=null,day='',of='',turn=0,boxes={};
+  let x=null,day='',of='',turn=0,boxes={},want='';
   const list=()=>x.games().filter(g=>!g.off),done=g=>g.hs!=null||!!g.live;
   const shift=(d,n)=>new Date(Date.parse(d)+n*DAY).toISOString().slice(0,10);
   const monday=d=>shift(d,-(new Date(d).getUTCDay()+6)%7);
@@ -39,7 +39,7 @@ const Center=(()=>{
     const row=(t,s,o,w)=>`<span class="gr${w?' w':''}">${logo('nfl',t,x.on)}<b>${nm(t)}</b><strong>${s??''}</strong></span>`;
     $('gc').innerHTML=l.map(g=>{const d=done(g),a=row(g.a,d?g.as:null,0,d&&g.as>g.hs),h=row(g.h,d?g.hs:null,0,d&&g.hs>g.as),b=boxes[g.id];
       const rec=t=>g.type==='REG'?`<span>${nm(t)} ${x.record(t,g.t)}</span>`:'';
-      return `<article class="gc"><div class="gt">${d?`<button type="button" class="gs2" data-id="${esc(g.id)}" data-to="stats" aria-label="${nm(g.a)}对${nm(g.h)}数据统计">${a}${h}</button>`:`<div class="gs2">${a}${h}</div>`}<div class="gs"><b>${status(g)}</b>${watchLink(g)}</div></div>`
+      return `<article class="gc${g.id===want?' sel':''}" data-card="${esc(g.id)}"><div class="gt">${d?`<button type="button" class="gs2" data-id="${esc(g.id)}" data-to="stats" aria-label="${nm(g.a)}对${nm(g.h)}数据统计">${a}${h}</button>`:`<div class="gs2">${a}${h}</div>`}<div class="gs"><b>${status(g)}</b>${watchLink(g)}</div></div>`
         +(d?`<div class="ga">${act('stats','数据统计',g.id)}${act('match','比赛战报',g.id)}</div><div data-box="${esc(g.id)}">${lines(g,b)+kings(g,b)||`<p class="tip">${x.on?'正在读取比赛数据…':'网页预览版读不到单场数据。'}</p>`}</div>`:`<div class="rec">${rec(g.a)}${rec(g.h)}<span>${g.lg?esc(g.round):stage(g).replaceAll(' ','')}</span></div>`)+'</article>'}).join('')||'<p class="none">这一天没有比赛，可以点上面有场次的日期。</p>';
     $('gb-h').textContent=`${label(day)}表现排行`;
     const D=l.filter(done);if(!D.length){$('gb').innerHTML='<p class="tip">比赛开始后显示。</p>';return}
@@ -98,11 +98,14 @@ const Center=(()=>{
 
   const draw=v=>{if(!x)return;$('g-lg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===x.lg()));v=v||document.body.dataset.view;if(v==='games')games();else if(v==='stats')stats()};
   function init(ctx){x=ctx;
-    const go=e=>{const b=e.target.closest('[data-day]');if(!b||!b.dataset.day)return;const strip=b.parentElement.id==='gd';day=b.dataset.day;games();if(strip)$('gd').querySelector('[aria-current]')?.focus({preventScroll:true})};
+    const go=e=>{const b=e.target.closest('[data-day]');if(!b||!b.dataset.day)return;const strip=b.parentElement.id==='gd';want='';day=b.dataset.day;games();if(strip)$('gd').querySelector('[aria-current]')?.focus({preventScroll:true})};
     $('gd').onclick=go;$('gd-prev').onclick=go;$('gd-next').onclick=go;
     $('g-lg').onclick=e=>{const b=e.target.closest('[data-lg]');if(b)x.setLg(b.dataset.lg)};
     const by=n=>$('gs-day').scrollBy({left:n*$('gs-day').clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
     $('gs-prev').onclick=()=>by(-1);$('gs-next').onclick=()=>by(1);
     const weeks=document.querySelectorAll('.week');addEventListener('scroll',()=>weeks.forEach(e=>e.classList.toggle('stuck',scrollY>120&&e.getBoundingClientRect().top<=0)),{passive:true})}
-  return {init,draw}
+  // 从首页列表点进来：打开那场比赛所在的日期，并定位到它的卡片
+  function find(id){const g=x.games().find(g=>g.id===id);if(g){of=x.lg();day=dayOf(g.t);want=id}}
+  function reveal(){const e=want&&$('gc').querySelector('.sel');if(e&&e.getBoundingClientRect().bottom>innerHeight)e.scrollIntoView({block:'center'})}
+  return {init,draw,find,reveal}
 })();
