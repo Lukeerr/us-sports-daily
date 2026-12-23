@@ -8,7 +8,7 @@ const Center=(()=>{
   // 读过的数据先留着，自动刷新时表格不会闪回空白；进行中的比赛每次都重新读
   const load=g=>GamePhotos.box(g.espn).then(b=>b?boxes[g.id]=b:boxes[g.id]||null,()=>boxes[g.id]||null);
   const status=g=>g.live?`<em>${period(g.live)}${g.live.name==='STATUS_HALFTIME'||!g.live.clock?'':' '+esc(g.live.clock)}</em>`:g.hs!=null?(g.ot?x.extra(g)+'结束':'已结束'):g.tbd?'时间待定':clock(g.t);
-  const ICON={stats:'<path d="M3 3v18h18M7 15l4-5 3 3 5-7"/>',match:'<path d="M5 3h14v18H5zM8.500 8h7M8.500 12h7M8.500 16h4"/>',talk:'<path d="M4 5h16v11h-9l-5 4v-4H4z"/>'};
+  const ICON={post:'<path d="M5 3h14v18H5zM8.500 8h7M8.500 12h7M8.500 16h4"/>',stats:'<path d="M3 3v18h18M7 15l4-5 3 3 5-7"/>',talk:'<path d="M4 5h16v11h-9l-5 4v-4H4z"/>'};
   const act=(to,text,id,on)=>`<button type="button" data-id="${esc(id)}" data-to="${to}"${on?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${ICON[to]}</svg>${text}</button>`;
 
   /* 逐节得分 */
@@ -40,7 +40,7 @@ const Center=(()=>{
     $('gc').innerHTML=l.map(g=>{const d=done(g),a=row(g.a,d?g.as:null,0,d&&g.as>g.hs),h=row(g.h,d?g.hs:null,0,d&&g.hs>g.as),b=boxes[g.id];
       const rec=t=>g.type==='REG'?`<span>${nm(t)} ${x.record(t,g.t)}</span>`:'';
       return `<article class="gc${g.id===want?' sel':''}" data-card="${esc(g.id)}"><div class="gt">${d?`<button type="button" class="gs2" data-id="${esc(g.id)}" data-to="stats" aria-label="${nm(g.a)}对${nm(g.h)}数据统计">${a}${h}</button>`:`<div class="gs2">${a}${h}</div>`}<div class="gs"><b>${status(g)}</b>${watchLink(g)}</div></div>`
-        +(d?`<div class="ga">${act('stats','数据统计',g.id)}${act('match','比赛战报',g.id)}</div><div data-box="${esc(g.id)}">${lines(g,b)+kings(g,b)||`<p class="tip">${x.on?'正在读取比赛数据…':'网页预览版读不到单场数据。'}</p>`}</div>`:`<div class="rec">${rec(g.a)}${rec(g.h)}<span>${g.lg?esc(g.round):stage(g).replaceAll(' ','')}</span></div>`)+'</article>'}).join('')||'<p class="none">这一天没有比赛，可以点上面有场次的日期。</p>';
+        +(d?`<div class="ga">${act('stats','数据统计',g.id)}${act('post','比赛战报',g.id)}</div><div data-box="${esc(g.id)}">${lines(g,b)+kings(g,b)||`<p class="tip">${x.on?'正在读取比赛数据…':'网页预览版读不到单场数据。'}</p>`}</div>`:`<div class="rec">${rec(g.a)}${rec(g.h)}<span>${g.lg?esc(g.round):stage(g).replaceAll(' ','')}</span></div>`)+'</article>'}).join('')||'<p class="none">这一天没有比赛，可以点上面有场次的日期。</p>';
     $('gb-h').textContent=`${label(day)}表现排行`;
     const D=l.filter(done);if(!D.length){$('gb').innerHTML='<p class="tip">比赛开始后显示。</p>';return}
     best(D);
@@ -73,7 +73,7 @@ const Center=(()=>{
     return `<table class="gx"><colgroup><col class="c1">${M?'<col class="c2">':''}</colgroup>${has.map(([c,name])=>{
       const l=b.players[side].filter(p=>p.s[c]),K=keys(c),max={};for(const k of K)if(RED.has(k)&&l.length>1&&!(c==='batting'&&k==='strikeouts')&&!(c==='pitching'&&k!=='strikeouts'))max[k]=Math.max(...l.map(p=>num(p.s[c][k])));
       const T=b.tot?.[side]?.[c];
-      return `<tbody><tr class="hh"><th scope="col">${name}</th>${M?'<th scope="col">位置</th>':''}${K.map(k=>`<th scope="col">${c==='pitching'&&PIT[k]||KEY[k]}</th>`).join('')}${pad(K.length)}</tr>${l.map(p=>`<tr><th scope="row" title="${esc(p.name)}">${esc(p.name)}</th>${M?`<td>${c==='pitching'?'投手':POS[p.pos]||esc(p.pos||'')}</td>`:''}${K.map(k=>`<td${max[k]>0&&num(p.s[c][k])===max[k]?' class="hi"':''}>${esc(p.s[c][k])}</td>`).join('')}${pad(K.length)}</tr>`).join('')}${T&&l.length>1?`<tr class="sum"><th scope="row">统计</th>${M?'<td></td>':''}${K.map(k=>`<td>${esc(T[k]??'')}</td>`).join('')}${pad(K.length)}</tr>`:''}</tbody>`}).join('')}</table>`}
+      return `<tbody><tr class="hh"><th scope="col">${name}</th>${M?'<th scope="col">位置</th>':''}${K.map(k=>`<th scope="col">${c==='pitching'&&PIT[k]||KEY[k]}</th>`).join('')}${pad(K.length)}</tr>${l.map(p=>`<tr><th scope="row" title="${esc(p.name)}"><a href="#/player/${M?'mlb':'nfl'}/${esc(p.id)}">${esc(p.name)}</a></th>${M?`<td>${c==='pitching'?'投手':POS[p.pos]||esc(p.pos||'')}</td>`:''}${K.map(k=>`<td${max[k]>0&&num(p.s[c][k])===max[k]?' class="hi"':''}>${esc(p.s[c][k])}</td>`).join('')}${pad(K.length)}</tr>`).join('')}${T&&l.length>1?`<tr class="sum"><th scope="row">统计</th>${M?'<td></td>':''}${K.map(k=>`<td>${esc(T[k]??'')}</td>`).join('')}${pad(K.length)}</tr>`:''}</tbody>`}).join('')}</table>`}
   let sid='';
   function stats(){
     const g=x.hero();if(!g){$('gs-in').innerHTML='<p class="none">还没有可以查看的比赛。</p>';$('gs-day').innerHTML=$('gs-side').innerHTML='';return}
@@ -86,26 +86,25 @@ const Center=(()=>{
     const first=sid!==g.id;sid=g.id;
     const draw=(b,msg)=>{
       const rec=(t,k)=>g.type==='REG'&&!g.live?x.record(t,g.t):(b?.info?.rec?.[k]||'').replace(/^(\d+)-(\d+)(?:-(\d+))?$/,(_,w,l,e)=>`${w}胜${l}负${+e?e+'平':''}`);
-      const team=(t,s,k,name)=>{const v=rec(t,k);return `<div class="${k}">${logo('nfl',t,x.on)}<div><strong>${s}</strong><b>${nm(t)}</b><small>${name}${v?`（${v}）`:''}</small></div></div>`},i=b?.info||{},dur=/^(\d+):(\d\d)$/.exec(i.dur||'');
+      const team=(t,s,k,name)=>{const v=rec(t,k);return `<div class="${k}">${logo('nfl',t,x.on)}<div><strong>${s}</strong><b><a href="#/team/${t.replace(':','-')}">${nm(t)}</a></b><small>${name}${v?`（${v}）`:''}</small></div></div>`},i=b?.info||{},dur=/^(\d+):(\d\d)$/.exec(i.dur||'');
       const [y,mo,da]=d.split('-').map(Number);
       $('gs-in').innerHTML=`<div class="gh">${team(g.a,g.as,'away','客队')}<em>${status(g)}</em>${team(g.h,g.hs,'home','主队')}</div><p class="gm2"><span>开赛：${y}年${mo}月${da}日 ${clock(g.t)}</span>${dur?`<span>耗时：${dur[1]}小时${+dur[2]}分</span>`:''}${i.venue||g.st?`<span>球场：${esc(i.venue||g.st)}</span>`:''}${i.crowd?`<span>上座：${i.crowd}人</span>`:''}</p>
-        <div class="gq"><div>${lines(g,b)}</div><div class="ga">${act('stats','数据统计',g.id,true)}${act('match','比赛战报',g.id)}${act('talk','打分评论',g.id)}${watchLink(g)}</div></div>`
+        <div class="gq"><div>${lines(g,b)}</div><div class="ga">${act('stats','数据统计',g.id,true)}${act('post','比赛战报',g.id)}${act('talk','打分评论',g.id)}${watchLink(g)}</div></div>`
         +(b?[['away',g.a],['home',g.h]].map(([k,t])=>`<section><h2>${nm(t)}（${k==='away'?'客队':'主队'}）</h2><div class="gw">${table(b,k)}</div></section>`).join('')+`<p class="tip">红色数字为本队最高。${g.lg?'打击率、上垒率、长打率和防御率为 ESPN 提供的累计数据。':''}</p>`:`<p class="none">${msg}</p>`)};
     draw(boxes[g.id],x.on?'正在读取这场比赛的数据…':'网页预览版读不到单场数据。');
     const talk=Match.list(g.id).slice(-5).reverse(),near=t=>list().filter(q=>q.hs!=null&&(q.a===t||q.h===t)&&q.t<=g.t).slice(-5).reverse().map(q=>{const me=q.a===t,s=me?q.as:q.hs,o=me?q.hs:q.as;return `<button type="button" data-id="${esc(q.id)}" data-to="stats"><span>${dayOf(q.t).slice(5)}</span><span>${me?'客':'主'} 对${nm(me?q.h:q.a)}</span><b class="${s>o?'w':''}">${s>o?'胜':s<o?'负':'平'} ${s}-${o}</b></button>`}).join('');
     $('gs-side').innerHTML=`<section class="box"><h2>本场评论<button type="button" data-id="${esc(g.id)}" data-to="talk">去打分评论 ›</button></h2>${talk.map(c=>`<p class="gt2"><b>${esc(c.n)}</b>${c.pn?`评${esc(c.pn)}`:''}：${esc(c.x)}</p>`).join('')||'<p class="tip">还没有评论。</p>'}</section>${[g.a,g.h].map(t=>`<section class="box near"><h2><span class="tm">${logo('nfl',t,x.on)}${nm(t)}近期战绩</span></h2>${near(t)}</section>`).join('')}`;
     if(x.on)load(g).then(b=>{if(me===turn&&(b||first||!boxes[g.id]))draw(b,'没能读取这场比赛的数据，请检查网络后点右上角“刷新”。')})}
 
-  const draw=v=>{if(!x)return;$('g-lg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===x.lg()));v=v||document.body.dataset.view;if(v==='games')games();else if(v==='stats')stats()};
+  const draw=v=>{if(!x)return;v=v||document.body.dataset.view;if(v==='games')games();else if(v==='stats')stats()};
   function init(ctx){x=ctx;
     const go=e=>{const b=e.target.closest('[data-day]');if(!b||!b.dataset.day)return;const strip=b.parentElement.id==='gd';want='';day=b.dataset.day;games();if(strip)$('gd').querySelector('[aria-current]')?.focus({preventScroll:true})};
     $('gd').onclick=go;$('gd-prev').onclick=go;$('gd-next').onclick=go;
-    $('g-lg').onclick=e=>{const b=e.target.closest('[data-lg]');if(b)x.setLg(b.dataset.lg)};
     const by=n=>$('gs-day').scrollBy({left:n*$('gs-day').clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
     $('gs-prev').onclick=()=>by(-1);$('gs-next').onclick=()=>by(1);
     const weeks=document.querySelectorAll('.week');addEventListener('scroll',()=>weeks.forEach(e=>e.classList.toggle('stuck',scrollY>120&&e.getBoundingClientRect().top<=0)),{passive:true})}
   // 从首页列表点进来：打开那场比赛所在的日期，并定位到它的卡片
   function find(id){const g=x.games().find(g=>g.id===id);if(g){of=x.lg();day=dayOf(g.t);want=id}}
   function reveal(){const e=want&&$('gc').querySelector('.sel');if(e&&e.getBoundingClientRect().bottom>innerHeight)e.scrollIntoView({block:'center'})}
-  return {init,draw,find,reveal}
+  return {init,draw,find,reveal,KEY}
 })();

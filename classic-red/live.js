@@ -29,43 +29,20 @@ const watchLink=(g,c='')=>{const w=watch(g);return `<a class="watch ${c}" href="
 const logo=(lg,t,on)=>{if(t.startsWith('m:')){lg='mlb';t=t.slice(2)}const f=(UNFIX[t]||t).toLowerCase(),u=`https://a.espncdn.com/i/teamlogos/${lg}/500/${f}.png`;
   return `<span class="logo">${on&&!PUB&&/^[a-z]+$/.test(f)?`<img alt="" src="${u}" loading="lazy">`:''}</span>`};
 
-/* 数据排行 */
+/* 首页球员榜 */
 const MLB=Object.fromEntries('ARI 响尾蛇,ATL 勇士,BAL 金莺,BOS 红袜,CHC 小熊,CHW 白袜,CIN 红人,CLE 守护者,COL 洛基,DET 老虎,HOU 太空人,KC 皇家,LAA 天使,LAD 道奇,MIA 马林鱼,MIL 酿酒人,MIN 双城,NYM 大都会,NYY 洋基,ATH 运动家,PHI 费城人,PIT 海盗,SD 教士,SEA 水手,SF 巨人,STL 红雀,TB 光芒,TEX 游骑兵,TOR 蓝鸟,WSH 国民'.split(',').map(x=>x.split(' ')));
 function parseStand(d){
   return Object.fromEntries((d?.children||[]).map(c=>[c.abbreviation,(c.standings?.entries||[]).map(e=>{const s=Object.fromEntries(e.stats.map(x=>[x.name,x.value]));
     return {t:e.team.abbreviation,w:s.wins||0,l:s.losses||0,d:s.ties||0,p:s.winPercent||0,seed:s.playoffSeed||99}}).sort((x,y)=>x.seed-y.seed||y.p-x.p)]))}
-function parseLeaders(d){return Object.fromEntries((d?.leaders?.categories||[]).map(c=>[c.name,(c.leaders||[]).map(l=>({n:l.athlete?.displayName||'',t:l.team?.abbreviation||'',v:l.value,p:typeof PUB!=='undefined'&&PUB?'':l.athlete?.headshot?.href||''}))]))}
+function parseLeaders(d){return Object.fromEntries((d?.leaders?.categories||[]).map(c=>[c.name,(c.leaders||[]).map(l=>({id:l.athlete?.id||'',n:l.athlete?.displayName||'',t:l.team?.abbreviation||'',v:l.value,p:typeof PUB!=='undefined'&&PUB?'':l.athlete?.headshot?.href||''}))]))}
 const Rank=(()=>{
-  const BOARDS={NFL:[['美联','AFC'],['国联','NFC'],['传球榜','passingYards','码数'],['冲球榜','rushingYards','码数'],['接球榜','receivingYards','码数'],['擒杀榜','sacks','次数']],
-    MLB:[['美联','AL'],['国联','NL'],['打击率','avg','打击率'],['全垒打','homeRuns','支数'],['防御率','ERA','防御率']]};
-  const D={NFL:{},MLB:{}},$=i=>document.getElementById(i);let lg='NFL',tab=0,full=false,on=false,busy={};
-  const name=t=>lg==='NFL'?nm(abbr(t)):MLB[t]||esc(t),mark=t=>logo(lg.toLowerCase(),lg==='NFL'?abbr(t):t,on);
+  const D={NFL:{},MLB:{}},busy={};let hook=()=>{};
   const fmt=(k,v)=>k==='avg'?v.toFixed(3).replace(/^0/,''):k==='ERA'?v.toFixed(2):String(Math.round(v*10)/10);
-  let hook=()=>{};
-  function draw(){hook();
-    const B=BOARDS[lg],[,key,unit]=B[tab],rows=D[lg][key];
-    $('rk-lg').innerHTML=Object.keys(BOARDS).map(k=>`<button type="button" data-lg="${k}" aria-pressed="${k===lg}">${k}</button>`).join('');
-    $('rk-tab').innerHTML=B.map((b,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${b[0]}</button>`).join('');
-    if(!rows?.length){$('rk').innerHTML=`<p class="tip">${busy[lg]?'正在读取排行…':'没能读取这份排行，请检查网络后点右上角“刷新”。'}</p>`;$('rk-more').hidden=true;return}
-    const l=full?rows:rows.slice(0,8),ties=!unit&&lg==='NFL';
-    $('rk').innerHTML=unit?`<table class="rk"><thead><tr><th scope="col" colspan="2">球员</th><th scope="col">球队</th><th scope="col">${unit}</th></tr></thead><tbody>${l.map((r,i)=>`<tr class="${i<3?'top':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${name(r.t)}</td><td>${fmt(key,r.v)}</td></tr>`).join('')}</tbody></table>`
-      :`<table class="rk"><thead><tr><th scope="col" colspan="2">球队</th><th scope="col">胜</th><th scope="col">负</th>${ties?'<th scope="col">平</th>':''}<th scope="col">胜率</th></tr></thead><tbody>${l.map((r,i)=>`<tr class="${i<3?'top':''}"><td>${i+1}</td><td><span class="tm">${mark(r.t)}${name(r.t)}</span></td><td>${r.w}</td><td>${r.l}</td>${ties?`<td>${r.d}</td>`:''}<td>${(r.p*100).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
-    $('rk-note').textContent=lg==='MLB'?'2026 赛季最终数据':unit?'本赛季常规赛':'按季后赛排位，每联前 7 名晋级';
-    $('rk-more').hidden=rows.length<=8;$('rk-more').textContent=full?'收起':'查看完整榜单'}
-  function init(){
-    $('rk-lg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lg=b.dataset.lg;tab=0;full=document.body.dataset.view!=='home';draw();$('rk-lg').querySelector(`[data-lg=${lg}]`).focus()};
-    $('rk-tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=+b.dataset.tab;full=document.body.dataset.view!=='home';draw();$('rk-tab').children[tab].focus()};
-    $('rk-more').onclick=()=>{full=!full;draw()}}
-  // 联网失败时用打包的 NFL 战绩兜底
-  function base(stand){if(D.NFL.live)return;for(const c of ['AFC','NFC'])D.NFL[c]=stand.filter(s=>s.conf===c).map(s=>{const w=+s.wins,l=+s.losses,d=+s.ties;return {t:s.team,w,l,d,p:w+l+d?(w+d/2)/(w+l+d):0,seed:+s.seed||99}}).sort((x,y)=>x.seed-y.seed||y.p-x.p);draw()}
-  async function load(){on=true;busy={NFL:true,MLB:true};draw();
+  async function load(){busy.NFL=busy.MLB=true;hook();
     await Promise.all([['NFL','football/nfl'],['MLB','baseball/mlb']].map(async([k,path])=>{
-      const [s,l]=await Promise.allSettled([getJSON(`v2/sports/${path}/standings`),getJSON(`site/v3/sports/${path}/leaders`)]);
-      if(s.value){const p=parseStand(s.value);if(k==='MLB')Object.values(p).forEach(x=>x.sort((a,b)=>b.p-a.p));if(Object.values(p).some(x=>x.length)){Object.assign(D[k],p);D[k].live=true}}
-      if(l.value)Object.assign(D[k],parseLeaders(l.value));busy[k]=false;draw()}))}
-  // 排行栏目默认展开完整榜单；首页侧栏只显示前 8 名
-  function mode(k,all){if(k&&k!==lg){lg=k;tab=0}full=all;draw()}
-  return {init,load,base,mode,fmt,top:(k,c)=>D[k][c]||[],busy:k=>!!busy[k],watch:f=>{hook=f}}})();
+      try{Object.assign(D[k],parseLeaders(await getJSON(`site/v3/sports/${path}/leaders`)))}catch{}
+      busy[k]=false;hook()}))}
+  return {load,fmt,top:(k,c)=>D[k][c]||[],busy:k=>!!busy[k],watch:f=>{hook=f}}})();
 async function getJSON(p){const r=await fetch(ESPN+p,{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 const getBoard=async q=>parseBoard(await getJSON('site/v2/sports/football/nfl/scoreboard'+(q||'')));
 if(typeof module!=='undefined')module.exports={parseBoard,overlay,parseStand,parseLeaders,watch,ROOM};

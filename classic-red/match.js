@@ -96,5 +96,8 @@ const Match=(()=>{
       $('undo').onclick=()=>{reload();(store[gid]??={ratings:[],comments:[]}).comments.splice(i,0,c);save();$('say-msg').textContent='已恢复。';if(game.id===gid)drawComments()}}}
   const count=id=>store[id]?.comments?.length||0;
   const list=id=>store[id]?.comments||[];
-  return {show,init,count,list,online:false};
+  // 帖子回复与比赛评论共用一份存储；编号 n- 开头是新闻，t- 开头是自己发的帖子
+  const add=(id,n,text)=>{reload();(store[id]??={ratings:[],comments:[]}).comments.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n||'匿名',p:'',pn:'',x:text,t:Date.now()});return save()};
+  const drop=(id,c)=>{reload();if(store[id])store[id].comments=store[id].comments.filter(q=>q.id!==c);return save()};
+  return {show,init,count,list,add,drop,reload,online:false};
 })();

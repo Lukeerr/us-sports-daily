@@ -61,20 +61,22 @@ function facts(data,gs){const out=[],by=f=>[...gs].sort((x,y)=>f(y)-f(x))[0],add
   return out.slice(0,6)}
 
 if(typeof module!=='undefined')module.exports={parseCSV,etToUtc,bj,build,record,lead,facts,label,dayOf,clock,nm,stage,verb};
-if(typeof document!=='undefined'){
-  for(const k in MLB)TEAM['m:'+k]={n:MLB[k],c:MCOL[k]};
+if(typeof MCOL!=='undefined')for(const k in MLB)TEAM['m:'+k]={n:MLB[k],c:MCOL[k]};
+if(typeof document!=='undefined'&&document.documentElement.dataset.sport){
   const $=i=>document.getElementById(i),LOCAL=HOSTED||PUB||/^(file|chrome-extension):$/.test(location.protocol)||window.DEMO;
-  let data,day,pick='',note='',turn=0,shown='',photoOf='',upAll=false,csv=[SNAP.games,SNAP.standings],board=[];
+  let data,day,pick='',note='',turn=0,shown='',photoOf='',csv=[SNAP.games,SNAP.standings],board=[];
   const credit=(p,what)=>`${esc(what)}。<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.by)}，${esc(p.lic)}</a>`;
   const espn=g=>g.espn?`<a href="https://www.espn.com/${g.lg?'mlb':'nfl'}/game/_/gameId/${g.espn.replace('m','')}" target="_blank" rel="noopener">图：ESPN</a>`:'';
   const cls=(s,o)=>s<o?'l':s>o?'w':'';
   // 当前联盟、当前比赛日；MLB 的 mday 为空表示最近一个比赛日
-  let lg='NFL',mlb=MSNAP,mday='';
+  let mlb=MSNAP,mday='';const lg=document.documentElement.dataset.sport;
+  // 赛程页会补读别的月份，合并进来后比赛中心和数据统计也能打开这些比赛
+  const addMLB=l=>{mlb=[...new Map([...mlb,...l].map(g=>[g.id,g])).values()].sort((x,y)=>x.t-y.t)};
   const over=()=>lg==='MLB'?mlb.filter(g=>g.hs!=null):data.done,days=()=>lg==='MLB'?[...new Set(over().map(g=>dayOf(g.t)))]:data.days,cur=()=>lg==='MLB'?mday||days().at(-1):day,isLast=()=>cur()===days().at(-1);
   const today=()=>over().filter(g=>dayOf(g.t)===cur());
   const L0=()=>{const gs=today();return gs.length?lead(data,gs):null};
   // MLB 没有周次，取当前日期往前 16 场
-  const extra=g=>g.lg?'延长赛':'加时';
+  const extra=Story.extra;
   const week=()=>{if(lg==='MLB')return over().filter(g=>dayOf(g.t)<=cur()).slice(-16).reverse();const l=L0();return l?data.done.filter(g=>g.type===l.type&&g.week===l.week&&dayOf(g.t)<=day).reverse():[]};
   // 正在进行的比赛用当前比分展示，但不计入战绩
   const lively=()=>isLast()?(lg==='MLB'?mlb:data.games).filter(g=>g.live):[];
@@ -103,27 +105,10 @@ if(typeof document!=='undefined'){
       $('gallery').querySelectorAll('img').forEach(i=>i.onerror=()=>{i.closest('figure').remove();$('gallery').dataset.n=$('gallery').children.length;$('shots').hidden=!$('gallery').children.length});return}
     const q=qbOf(g),p=(await Photos.get('qb',[q]).catch(()=>({})))[q];if(p&&me===turn)put(p.src,q,credit(p,`资料图：${nm(win(g))}首发四分卫 ${q}`),true);
   }
-  /* 战报列表：先用比分写一句，单场统计到了再补上球员表现 */
-  function star(list){return list.map(p=>{
-      if(p.s.batting||p.s.pitching){const b=p.s.batting||{},t=p.s.pitching,n=k=>+b[k]||0,q=k=>+t?.[k]||0,ip=q('fullInnings.partInnings');
-        const x=t?ip*1.1+q('strikeouts')*.6-q('earnedRuns')*2:0,y=n('homeRuns')*4+n('RBIs')*2+n('hits')*1.2+n('runs')*.5;
-        return x>y?{p:x,t:`${p.name} 投 ${t['fullInnings.partInnings']} 局、${q('strikeouts')} 次三振、失 ${q('runs')} 分`}:{p:y,t:`${p.name} ${n('hits')} 支安打${n('homeRuns')?`、${n('homeRuns')} 支全垒打`:''}${n('RBIs')?`、${n('RBIs')} 分打点`:''}`}}
-      const a=p.s.passing,b=p.s.rushing,c=p.s.receiving,n=(o,k)=>+(o?.[k])||0;
-      const o=[[n(a,'passingYards')/25+n(a,'passingTouchdowns')*4-n(a,'interceptions')*2,()=>`传球 ${a.passingYards} 码、${a.passingTouchdowns} 次达阵`],[n(b,'rushingYards')/10+n(b,'rushingTouchdowns')*6,()=>`冲球 ${b.rushingYards} 码${n(b,'rushingTouchdowns')?`、${b.rushingTouchdowns} 次达阵`:''}`],[n(c,'receivingYards')/10+n(c,'receivingTouchdowns')*6,()=>`接球 ${c.receivingYards} 码${n(c,'receivingTouchdowns')?`、${c.receivingTouchdowns} 次达阵`:''}`]].sort((x,y)=>y[0]-x[0])[0];
-      return {p:o[0],t:`${p.name} ${o[0]>0?o[1]():''}`}}).filter(x=>x.p>0).sort((x,y)=>y.p-x.p)}
-  const title=g=>{const W=win(g),X=lose(g),tie=!gap(g),v=g.live?(tie?'战平':'领先'):(g.ot&&!tie?extra(g):'')+verb(g);
-    return `${nm(W)}${hi(g)}-${lo(g)}${v}${nm(X)}`+(g.live?`，${period(g.live)}进行中`:g.lg?'，'+g.round.replaceAll(' ',''):g.type==='REG'?`，战绩来到${record(data,W,g.t).s}`:'，'+stage(g))};
-  // 标题下的四行：有单场统计时写球员表现，没有时写开赛时间和战绩
-  function lines(g,b){
-    const W=win(g),X=lose(g),k=W===g.a?'away':'home',o=k==='away'?'home':'away';
-    if(b){const me=star(b.players[k]),op=star(b.players[o]),out=[me[0]&&`${nm(W)}：${me[0].t}`,me[1]&&`${nm(W)}：${me[1].t}`,op[0]&&`${nm(X)}：${op[0].t}`];
-      if(b.rhe)out.push(`安打 ${nm(g.a)} ${b.rhe.away[0]} 支、${nm(g.h)} ${b.rhe.home[0]} 支，失误 ${b.rhe.away[1]} 比 ${b.rhe.home[1]}`);
-      else if(b.line.away?.length)out.push(`各节得分：${nm(g.a)} ${b.line.away.join('-')}，${nm(g.h)} ${b.line.home.join('-')}`);
-      return out.filter(Boolean)}
-    return [`${label(dayOf(g.t))} ${clock(g.t)}，${nm(g.a)}客场对阵${nm(g.h)}`,g.type==='REG'&&!g.live?`赛后${nm(X)}战绩为 ${record(data,X,g.t).s}`:'',g.aq&&g.hq?`首发四分卫：${g.aq} 对 ${g.hq}`:'',`两队合计 ${g.as+g.hs} 分，分差 ${gap(g)} 分`].filter(Boolean)}
+  const title=g=>Story.title(data,g),lines=(g,b)=>Story.lines(data,g,b),star=Story.star;
   const cnt=id=>{const n=Match.count(id);return n?n+' 条评论':''};
-  const row=(g,t)=>`<button type="button" class="hl" data-id="${esc(g.id)}" tabindex="-1">${esc(t)}</button>`;
-  const grp=g=>`<div class="grp" data-story="${esc(g.id)}"><h3><button type="button" class="hl" data-id="${esc(g.id)}">${g.live?'<em>直播中</em>':''}${esc(title(g))}</button><small data-cnt="${esc(g.id)}">${cnt(g.id)}</small></h3><div>${lines(g).map(t=>row(g,t)).join('')}</div></div>`;
+  const row=(g,t)=>`<button type="button" class="hl" data-id="${esc(g.id)}" data-to="post" tabindex="-1">${esc(t)}</button>`;
+  const grp=g=>`<div class="grp" data-story="${esc(g.id)}"><h3><button type="button" class="hl" data-id="${esc(g.id)}" data-to="post">${g.live?'<em>直播中</em>':''}${esc(title(g))}</button><small data-cnt="${esc(g.id)}">${cnt(g.id)}</small></h3><div>${lines(g).map(t=>row(g,t)).join('')}</div></div>`;
   // 头条顺序：直播中的在前，然后是本轮按看点排序，场次不够时用更早的比赛补足
   const pool=()=>{const wk=week(),live=lively().map(view),has=new Set(wk.map(g=>g.id)),r=lg==='MLB'?wk:[...wk].sort((x,y)=>(dayOf(y.t)===cur())-(dayOf(x.t)===cur())||rank(data,y)-rank(data,x));
     return [...live,...r,...over().filter(g=>!has.has(g.id)&&dayOf(g.t)<=cur()).reverse()].slice(0,7)};
@@ -131,7 +116,7 @@ if(typeof document!=='undefined'){
   function slideTo(n){const s=[...$('slide-in').children];if(!s.length)return;at=(n+s.length)%s.length;s.forEach((e,i)=>{e.classList.toggle('on',i===at);e.tabIndex=i===at?0:-1;e.setAttribute('aria-hidden',i!==at)});[...$('dots').children].forEach((e,i)=>i===at?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'))}
   function feed(){
     const l=pool(),top=l.slice(0,4),wk=week();
-    $('slide-in').innerHTML=top.map(g=>`<button type="button" class="im" data-id="${esc(g.id)}" style="background:${col(win(g))}" data-game="${g.espn}" data-qb="${esc(qbOf(g))}"><i>${nm(win(g))}</i><span>${esc(title(g))}</span></button>`).join('');
+    $('slide-in').innerHTML=top.map(g=>`<button type="button" class="im" data-id="${esc(g.id)}" data-to="post" style="background:${col(win(g))}" data-game="${g.espn}" data-qb="${esc(qbOf(g))}"><i>${nm(win(g))}</i><span>${esc(title(g))}</span></button>`).join('');
     $('dots').innerHTML=top.map((g,i)=>`<button type="button" aria-label="第 ${i+1} 张"></button>`).join('');slideTo(Math.min(at,top.length-1));
     $('feed-l').innerHTML=l.slice(0,3).map(grp).join('');
     const f=wk.length?facts(lg==='MLB'?{done:over()}:data,wk).slice(0,4):[];
@@ -140,17 +125,17 @@ if(typeof document!=='undefined'){
   /* 本周最佳和赛季球员榜：各三项，每项前三名 */
   const BEST={NFL:[['传球码数','PASSING','passing','passingYards'],['冲球码数','RUSHING','rushing','rushingYards'],['接球码数','RECEIVING','receiving','receivingYards']],MLB:[['单场安打','HITS','batting','hits'],['单场打点','RBI','batting','RBIs'],['单场三振','STRIKEOUTS','pitching','strikeouts']]};
   const SEASON={NFL:[['传球码数','PASSING','passingYards'],['冲球码数','RUSHING','rushingYards'],['接球码数','RECEIVING','receivingYards']],MLB:[['全垒打','HOMERUNS','homeRuns'],['打击率','AVERAGE','avg'],['三振','STRIKEOUTS','strikeouts']]};
-  const tops=(name,en,l,wait)=>`<div><h3 data-en="${en}">${name}</h3>${l.length?l.map((p,i)=>`<${p.id?`button type="button" data-id="${esc(p.id)}"`:'div'} class="ps"><sup>${i+1}</sup><span class="hs">${LOCAL&&/^https:/.test(p.pic)?`<img alt="" src="${esc(p.pic)}" loading="lazy">`:''}</span><span class="pn"><b>${esc(p.n)}</b><small>${p.t}</small></span><strong>${p.v}</strong></${p.id?'button':'div'}>`).join(''):`<p class="tip">${wait}</p>`}</div>`;
+  const tops=(name,en,l,wait)=>`<div><h3 data-en="${en}">${name}</h3>${l.length?l.map((p,i)=>`<${p.id?`a href="#/player/${lg.toLowerCase()}/${esc(p.id)}"`:'div'} class="ps"><sup>${i+1}</sup><span class="hs">${LOCAL&&/^https:/.test(p.pic)?`<img alt="" src="${esc(p.pic)}" loading="lazy">`:''}</span><span class="pn"><b>${esc(p.n)}</b><small>${p.t}</small></span><strong>${p.v}</strong></${p.id?'a':'div'}>`).join(''):`<p class="tip">${wait}</p>`}</div>`;
   let bestTurn=0;
   async function best(){
-    const me=++bestTurn,k=lg,wk=[...lively(),...week()],put=(all,wait)=>{$('best').innerHTML=BEST[k].map(([n,en,c,f])=>tops(n,en,all.filter(p=>+p.s[c]?.[f]>0).sort((x,y)=>y.s[c][f]-x.s[c][f]).slice(0,3).map(p=>({id:p.g,n:p.name,t:p.team,v:p.s[c][f],pic:p.pic})),wait)).join('')};
+    const me=++bestTurn,k=lg,wk=[...lively(),...week()],put=(all,wait)=>{$('best').innerHTML=BEST[k].map(([n,en,c,f])=>tops(n,en,all.filter(p=>+p.s[c]?.[f]>0).sort((x,y)=>y.s[c][f]-x.s[c][f]).slice(0,3).map(p=>({id:p.id,n:p.name,t:p.team,v:p.s[c][f],pic:p.pic})),wait)).join('')};
     $('best-h').textContent=k==='MLB'?'近期最佳':'本周最佳';
     if(!$('best').children.length||$('best').dataset.k!==k){$('best').dataset.k=k;put([],LOCAL?'正在读取球员数据…':'网页预览版读不到球员数据。')}
     if(!LOCAL)return;
     const r=await Promise.all(wk.map(g=>GamePhotos.box(g.espn).then(b=>b?[...b.players.away.map(p=>({...p,g:g.id,team:nm(g.a)})),...b.players.home.map(p=>({...p,g:g.id,team:nm(g.h)}))]:[],()=>[])));
     if(me===bestTurn)put(r.flat(),'没能读取球员数据，请检查网络后点“刷新”。')}
   function stars(){const wait=!LOCAL?'网页预览版读不到球员榜。':Rank.busy(lg)?'正在读取球员榜…':'没能读取球员榜，请检查网络后点“刷新”。';
-    $('stars').innerHTML=SEASON[lg].map(([n,en,k])=>tops(n,en,Rank.top(lg,k).slice(0,3).map(r=>({n:r.n,t:lg==='MLB'?MLB[r.t]||esc(r.t):nm(abbr(r.t)),v:Rank.fmt(k,r.v),pic:r.p})),wait)).join('')}
+    $('stars').innerHTML=SEASON[lg].map(([n,en,k])=>tops(n,en,Rank.top(lg,k).slice(0,3).map(r=>({id:r.id,n:r.n,t:lg==='MLB'?MLB[r.t]||esc(r.t):nm(abbr(r.t)),v:Rank.fmt(k,r.v),pic:r.p})),wait)).join('')}
   /* 球队专区：默认战绩最好的四队，可以换成任意球队 */
   const zones={NFL:[],MLB:[]};
   function order(){const w={};for(const g of over()){if(!g.lg&&g.type!=='REG')continue;for(const t of [g.a,g.h])w[t]??=0;if(gap(g)){w[win(g)]++;if(!g.lg)w[lose(g)]--}}return Object.keys(w).sort((x,y)=>w[y]-w[x])}
@@ -158,8 +143,8 @@ if(typeof document!=='undefined'){
     const all=order(),z=[...zones[lg],...all.filter(t=>!zones[lg].includes(t))].slice(0,4);
     $('zone-all').innerHTML='<option value="">选择其他球队</option>'+all.filter(t=>!z.includes(t)).map(t=>`<option value="${esc(t)}">${nm(t)}</option>`).join('');
     $('zone-more').innerHTML=all.filter(t=>!z.includes(t)).slice(0,5).map(t=>`<button type="button" data-team="${esc(t)}">${nm(t)}专区</button>`).join('');
-    $('zone').innerHTML=z.map(t=>`<div><h3>${logo('nfl',t,LOCAL)}${nm(t)}专区</h3>${over().filter(g=>g.a===t||g.h===t).slice(-4).reverse().map(g=>{const me=g.a===t,s=me?g.as:g.hs,o=me?g.hs:g.as,x=nm(me?g.h:g.a),d=s-o;
-      return `<button type="button" data-id="${esc(g.id)}"><span>${me?'客场':'主场'} ${s}-${o} ${!d?'战平':d>0?(g.ot?extra(g):'')+verb(g):gap(g)<=(g.lg?1:3)?'惜败于':'不敌'}${x}</span><small>${stage(g)}　${label(dayOf(g.t))}　<i data-cnt="${esc(g.id)}">${cnt(g.id)}</i></small></button>`}).join('')}</div>`).join('')}
+    $('zone').innerHTML=z.map(t=>`<div><h3><a href="#/team/${t.replace(':','-')}">${logo('nfl',t,LOCAL)}${nm(t)}专区 ›</a></h3>${over().filter(g=>g.a===t||g.h===t).slice(-4).reverse().map(g=>{const me=g.a===t,s=me?g.as:g.hs,o=me?g.hs:g.as,x=nm(me?g.h:g.a),d=s-o;
+      return `<button type="button" data-id="${esc(g.id)}" data-to="post"><span>${me?'客场':'主场'} ${s}-${o} ${!d?'战平':d>0?(g.ot?extra(g):'')+verb(g):gap(g)<=(g.lg?1:3)?'惜败于':'不敌'}${x}</span><small>${stage(g)}　${label(dayOf(g.t))}　<i data-cnt="${esc(g.id)}">${cnt(g.id)}</i></small></button>`}).join('')}</div>`).join('')}
   let round=0;
   async function cardPhotos(){
     const me=++round,add=(e,src)=>{const im=new Image;im.alt='';im.src=src;im.onerror=()=>im.remove();e.append(im)};
@@ -183,14 +168,11 @@ if(typeof document!=='undefined'){
     box.scrollLeft=home?(e?e.offsetLeft-box.offsetLeft:0):pos;arrows()}
   const arrows=()=>{const b=$('ticker');$('hl').disabled=b.scrollLeft<4;$('hr').disabled=b.scrollLeft+b.clientWidth>b.scrollWidth-4};
   function coming(){
-    const all=(lg==='MLB'?mlb:data.games).filter(g=>g.hs==null&&!g.live&&!g.off&&g.t>Date.now()-6*36e5).slice(0,32),up=upAll?all:all.slice(0,16),nx={};
+    const all=(lg==='MLB'?mlb:data.games).filter(g=>g.hs==null&&!g.live&&!g.off&&g.t>Date.now()-6*36e5).slice(0,32);
     const two=(g,v)=>`<span class="tr2 ${v.hs==null?'':cls(v.as,v.hs)}">${logo('nfl',g.a,LOCAL)}<b>${nm(g.a)}</b><strong>${v.as??'-'}</strong></span><span class="tr2 ${v.hs==null?'':cls(v.hs,v.as)}">${logo('nfl',g.h,LOCAL)}<b>${nm(g.h)}</b><strong>${v.hs??'-'}</strong></span>`;
     const l=[...lively(),...today()];$('hot-n').textContent=`共${l.length}场比赛`;
     $('games').innerHTML=l.map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,view(g))}</button><span class="sr">${g.live?`<em class="now">${period(g.live)} ${g.live.name==='STATUS_HALFTIME'?'':esc(g.live.clock)}</em>`:g.ot?`<em>${extra(g)}</em>`:''}${watchLink(g)}</span></div>`).join('');
-    $('soon').innerHTML=all.slice(0,Math.max(5,14-l.length)).map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,g)}</button><span class="sr"><em>${bj(g.t).slice(5,10)} ${g.tbd?'待定':clock(g.t)}</em>${watchLink(g)}</span></div>`).join('')||over().filter(g=>dayOf(g.t)<cur()).slice(-Math.max(5,12-l.length)).reverse().map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,g)}</button><span class="sr"><em>${bj(g.t).slice(5,10)}</em>${watchLink(g)}</span></div>`).join('');$('soon-h').textContent=all.length?'近期比赛':'近期赛果';
-    for(const g of up)(nx[g.tbd?`${stage(g)}，时间待定`:label(dayOf(g.t))]??=[]).push(g);
-    $('upcoming').innerHTML=Object.entries(nx).map(([d,l])=>`<p class="d">${d}</p>${l.map(g=>`<div class="nx"><time>${g.tbd?'待定':clock(g.t)}</time><span class="tm">${nm(g.a)}${logo('nfl',g.a,LOCAL)}</span><em>对</em><span class="tm">${logo('nfl',g.h,LOCAL)}${nm(g.h)}</span>${watchLink(g)}</div>`).join('')}`).join('')||'<p>暂无已公布的赛程。</p>';
-    $('up-more').hidden=all.length<=16;$('up-more').textContent=upAll?'收起':`展开后面 ${all.length-16} 场`}
+    $('soon').innerHTML=all.slice(0,Math.max(5,14-l.length)).map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,g)}</button><span class="sr"><em>${bj(g.t).slice(5,10)} ${g.tbd?'待定':clock(g.t)}</em>${watchLink(g)}</span></div>`).join('')||over().filter(g=>dayOf(g.t)<cur()).slice(-Math.max(5,12-l.length)).reverse().map(g=>`<div class="sg"><button type="button" data-id="${esc(g.id)}" data-to="games">${two(g,g)}</button><span class="sr"><em>${bj(g.t).slice(5,10)}</em>${watchLink(g)}</span></div>`).join('');$('soon-h').textContent=all.length?'近期比赛':'近期赛果';}
   function render(){
     const wk=week(),ds=days(),i=ds.indexOf(cur());
     $('prev').disabled=i<=0;$('next').disabled=i<0||i>=ds.length-1;$('status').textContent=note;$('credits').innerHTML='';
@@ -200,10 +182,10 @@ if(typeof document!=='undefined'){
     const card=g=>`<button class="card" data-id="${esc(g.id)}"><span class="im" style="background:${col(win(g))}" data-game="${g.espn}" data-qb="${esc(qbOf(g))}">${nm(win(g))}</span>${line(g.a,g.as,g.hs)}${line(g.h,g.hs,g.as)}<small>${label(dayOf(g.t))}，${nm(g.h)}主场${g.ot?'，'+extra(g):''}。<u>数据和评论</u></small></button>`;
     $('cards').innerHTML=wk.map(card).join('');
     feed();
-    coming();best();stars();zone();Rank.base(data.stand);
+    coming();best();stars();zone();
     const left=Math.ceil((etToUtc('2027-03-24','20:00')-Date.now())/864e5);
     $('mlb').innerHTML=`<div class="cd">${left>0?`<b>${left}</b><div><h3>天后 MLB 原定揭幕</h3><p>联盟自 12 月 2 日起停摆，截至 12 月 17 日谈判预计 1 月恢复，开赛日（美国时间 3 月 24 日）可能推迟。</p></div>`:'<p>MLB 新赛季赛程以联盟公布为准。</p>'}</div>`;
-    poster();if(LOCAL)cardPhotos();Center.draw();
+    poster();if(LOCAL)cardPhotos();Center.draw();if(document.body.dataset.view==='sched')Data.draw();Bbs.draw();
   }
   function show(d){if(lg==='MLB')mday=d===days().at(-1)?'':d;else day=d;pick='';at=0;render()}
   function use(msg){const next=build(...csv,board),latest=!data||day===data.days.at(-1);data=next;if(latest||!data.days.includes(day)){day=data.days.at(-1);if(!latest)pick=''}note=msg;render()}
@@ -213,7 +195,8 @@ if(typeof document!=='undefined'){
   async function boards(){const r=await Promise.allSettled([getBoard(),...weeks().map(getBoard)]);const ok=r.filter(x=>x.value).flatMap(x=>x.value);if(!ok.length)throw Error('比分板没有数据');
     const m=new Map(board.map(b=>[b.espn,b]));for(const b of ok)m.set(b.espn,b);board=[...m.values()]}
   async function refresh(){
-    $('reload').disabled=true;$('status').textContent='正在获取最新比分…';Rank.load();loadMLB().then(l=>{mlb=l;if(lg==='MLB')render()},()=>{});
+    $('reload').disabled=true;$('status').textContent='正在获取最新比分…';Rank.load();Data.clear();Data.draw();
+    if(lg==='MLB'){try{addMLB(await loadMLB());note=`数据已更新，获取时间 ${clock(Date.now())}（北京时间）。`}catch{note='没能获取最新数据，当前显示备用赛果。'}render();$('reload').disabled=false;return plan()}
     const get=async f=>{const r=await fetch(SRC+f,{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(r.status);return r.text()};
     // 两个来源谁先到就先显示谁，GitHub 连不上也不影响实时比分
     let live=false,hist=false;const say=()=>`数据已更新，获取时间 ${clock(Date.now())}（北京时间）。${live?'比赛进行时每分钟自动刷新。':'实时比分暂时连不上，赛果可能晚几小时。'}`;
@@ -222,33 +205,35 @@ if(typeof document!=='undefined'){
     $('reload').disabled=false;plan()}
   // 自动刷新：有比赛时每分钟一次，平时每 10 分钟一次；页面不在前台时暂停
   let timer=0;
-  function plan(){clearTimeout(timer);const hot=[...data.games,...mlb].some(g=>g.live||(g.hs==null&&!g.off&&Math.abs(g.t-Date.now())<9e5));timer=setTimeout(tick,hot?6e4:6e5)}
+  function plan(){clearTimeout(timer);const hot=(lg==='MLB'?mlb:data.games).some(g=>g.live||(g.hs==null&&!g.off&&Math.abs(g.t-Date.now())<9e5));timer=setTimeout(tick,hot?6e4:6e5)}
   async function tick(){
     if(document.hidden)return;const old=data.done.length;
-    if(mlb.some(g=>g.live||(g.hs==null&&Math.abs(g.t-Date.now())<9e5)))await loadMLB().then(l=>{mlb=l;if(lg==='MLB')render()},()=>{});
-    try{await boards();const next=build(...csv,board);if(lg==='MLB')data=next;else if(next.done.length!==old)use(note);else{data=next;strip();coming();if(lively().length){feed();cardPhotos()}if(hero()?.live)poster();Center.draw()}
+    if(lg==='MLB'){if(mlb.some(g=>g.live||(g.hs==null&&Math.abs(g.t-Date.now())<9e5)))await loadMLB().then(l=>{addMLB(l);render()},()=>{});return plan()}
+    try{await boards();const next=build(...csv,board);if(next.done.length!==old)use(note);else{data=next;strip();coming();if(lively().length){feed();cardPhotos()}if(hero()?.live)poster();Center.draw()}
       $('status').textContent=`比分更新于 ${clock(Date.now())}（北京时间）。`}catch{}
     plan()}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LOCAL&&!$('reload').disabled)tick()});
   const go=n=>show(days()[days().indexOf(cur())+n]||cur());
   $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('day').onchange=e=>show(e.target.value);$('reload').onclick=refresh;
   // 栏目切换：地址栏的 # 决定显示哪一栏
-  const VIEW={home:'home',match:'match',talk:'match',shots:'match',schedule:'schedule',results:'schedule',seeds:'rank',mlb:'mlb',games:'games',stats:'stats'};
+  const VIEW={home:'home',news:'news',bbs:'bbs',post:'post',draft:'draft',match:'match',talk:'match',shots:'match',results:'results',games:'games',stats:'stats',standings:'standings',seeds:'standings',ranks:'ranks',schedule:'sched',teams:'teams',team:'team',players:'players',player:'player',search:'search'},TAB={stats:'games',team:'teams',player:'players',post:'bbs'};
   function route(){
-    const k=location.hash.slice(2),v=VIEW[k]||'home';
-    const want=v==='mlb'?'MLB':v==='home'?'NFL':lg;if(want!==lg){lg=want;pick='';at=0;upAll=false;render()}document.body.dataset.view=v;document.body.classList.toggle('dp',v!=='home'&&v!=='mlb');
-    document.querySelectorAll('[data-v]').forEach(e=>e.classList.toggle('off',!e.dataset.v.split(' ').includes(v)));
-    const mark=(e,on)=>on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'),two=['talk','results'];
-    $('sub-home').hash=lg==='MLB'?'#/mlb':'#/home';document.querySelectorAll('[data-lg][href]').forEach(a=>mark(a,a.dataset.lg===lg));
-    document.querySelectorAll('#sub a,.tabs a').forEach(a=>{const h=a.hash.slice(2);mark(a,two.includes(h)||two.includes(k)?h===k:VIEW[h]===(v==='stats'?'games':v))});
-    Rank.mode(lg,true);if(v!=='home'&&v!=='mlb')strip(true);Center.draw(v);
-    if(k==='talk'||k==='results')$(k).scrollIntoView();else scrollTo(0,0);if(v==='games')Center.reveal();dodge();if((v==='home'||v==='mlb')&&data)refreshCounts()}
+    const [k,...arg]=location.hash.slice(2).split('/'),v=VIEW[k]||'home';
+    // 链接指向另一个联盟的球队或球员时，转到那个分站
+    const other=Data.league(v,arg);if(other&&other!==lg){location.replace(other.toLowerCase()+'.html'+location.search+location.hash);return}
+    const dp=!['home','news','bbs','post'].includes(v);document.body.dataset.view=v;document.body.classList.toggle('dp',dp);
+    (dp?document.querySelector('.tabs'):$('sub').firstElementChild).append($('find'));
+    document.querySelectorAll('[data-v]').forEach(e=>e.classList.toggle('off',!e.dataset.v.split(' ').includes(v)&&!(e.dataset.v.includes('data')&&Data.pages.includes(v))));
+    const mark=(e,on)=>on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'),two=['talk'];
+    document.querySelectorAll('#sub a,.tabs a').forEach(a=>{const h=a.hash.slice(2);mark(a,two.includes(h)||two.includes(k)?h===k:VIEW[h]===(TAB[v]||v))});
+    if(v==='match'||v==='results')strip(true);Center.draw(v);Data.draw(v,arg);Bbs.draw(v,arg);if(v!=='search')$('q').value='';
+    if(k==='talk')$(k).scrollIntoView();else scrollTo(0,0);if(v==='games')Center.reveal();dodge();if(v==='home'&&data)refreshCounts()}
   // 屏幕较窄时，右下角按钮会挡住首页右侧的比赛列表，列表划过去之后再显示
   const dodge=()=>{const s=$('side'),r=s.getBoundingClientRect();$('float').classList.toggle('off',s.offsetHeight>0&&innerWidth<1400&&innerWidth>960&&r.bottom>innerHeight-190)};
   addEventListener('scroll',dodge,{passive:true});addEventListener('resize',dodge);
   const refreshCounts=()=>document.querySelectorAll('[data-cnt]').forEach(e=>{e.textContent=cnt(e.dataset.cnt)});
   addEventListener('hashchange',route);
-  const choose=e=>{const b=e.target.closest('[data-id]');if(!b)return;if(b.dataset.to==='games')Center.find(b.dataset.id);else{pick=b.dataset.id;poster()}const to='#/'+(b.dataset.to||'match');location.hash===to?route():location.hash=to};for(const i of ['news','side','best','games-v','stats-v'])$(i).onclick=choose;
+  const choose=e=>{const b=e.target.closest('[data-id]');if(!b)return;if(b.dataset.to==='games')Center.find(b.dataset.id);else if(b.dataset.to!=='post'){pick=b.dataset.id;poster()}const to=b.dataset.to==='post'?'#/post/g-'+b.dataset.id:'#/'+(b.dataset.to||'match');location.hash===to?route():location.hash=to};for(const i of ['news','side','best','games-v','stats-v','data-v','bbs-v'])$(i).onclick=choose;
   const team=t=>{if(!t)return;zones[lg]=[t,...zones[lg].filter(x=>x!==t)].slice(0,4);zone()};
   $('zone-box').onclick=e=>{const b=e.target.closest('[data-team]');b?team(b.dataset.team):choose(e)};$('zone-all').onchange=e=>team(e.target.value);
   // 焦点图每 5 秒换一张，鼠标或键盘停在上面、页面不在前台时暂停
@@ -257,10 +242,11 @@ if(typeof document!=='undefined'){
   $('up').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   $('ticker').onclick=choose;$('cards').onclick=choose;$('ticker').onscroll=arrows;addEventListener('resize',arrows);
   const slide=n=>$('ticker').scrollBy({left:n*$('ticker').clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  $('hl').onclick=()=>slide(-1);$('hr').onclick=()=>slide(1);$('up-more').onclick=()=>{upAll=!upAll;coming()};
+  $('hl').onclick=()=>slide(-1);$('hr').onclick=()=>slide(1);
   // 队标加载失败时留空，不显示破图
-  document.addEventListener('error',e=>{if(e.target.closest?.('.logo,.hs'))e.target.remove()},true);Rank.init();Rank.watch(()=>{if(data)stars()});
-  Center.init({on:LOCAL,lg:()=>lg,games:()=>lg==='MLB'?mlb:data.games,view,hero,star,extra,record:(t,at)=>record(data,t,at).s,setLg:k=>{if(k===lg)return;lg=k;pick='';at=0;upAll=false;render();route()}});
+  document.addEventListener('error',e=>{if(e.target.closest?.('.logo,.hs'))e.target.remove()},true);Rank.watch(()=>{if(data)stars()});
+  const ctx={on:LOCAL,lg:()=>lg,games:k=>(k||lg)==='MLB'?mlb:data.games,add:addMLB,view,hero,star,extra,record:(t,at)=>record(data,t,at).s,title,body:(g,b)=>Story.body(data,g,b)};
+  Center.init(ctx);Data.init(ctx);Bbs.init(ctx);$('mlb').hidden=lg!=='MLB';
   Match.online=LOCAL;Match.init();
   use('');route();
   // 在 claude.ai 上预览时外部请求会被拦截，直接显示快照
