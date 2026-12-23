@@ -1,0 +1,1 @@
+{"name":"美式体育日报","short_name":"体育日报","description":"NFL 和 MLB 中文比分、战报、数据和打分，课堂作业展示","start_url":"m.html","scope":"./","display":"standalone","background_color":"#c01e2f","theme_color":"#c01e2f","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>美式体育日报</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#24262b" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="体育日报"><meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="m.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="m.css"></head><body>
+<header id="bar">
+<div class="b-row" id="b-main"><button type="button" class="ic back" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><a id="logo" href="#/home"><span>美式</span><span>体育</span></a>
+<form id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="q" type="search" placeholder="搜球队，球员请输英文名" aria-label="搜索球队、球员" autocomplete="off" enterkeyhint="search"><div id="sug" hidden></div></form></div>
+<div class="b-row" id="b-sub"><button type="button" class="ic back" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h1 id="ttl"></h1><button type="button" class="ic" id="reload" aria-label="刷新"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6.500M20 4v7h-7"/></svg></button></div>
+<nav id="tabs" aria-label="频道"><a href="#/home">首页</a><a href="#/hot">热榜</a><a href="#/score">评分</a><a href="#/nfl">橄榄球</a><a href="#/mlb">棒球</a><a href="#/bbs">社区</a></nav>
+</header>
+<p id="status" role="status"></p>
+<main>
+<div id="m-v"></div>
+<div id="mt-v" hidden><div id="mt-top"></div><nav id="mt-tabs" aria-label="比赛栏目"></nav>
+<div id="mt-post" data-t="post"></div><div id="mt-stats" data-t="stats"></div>
+<div data-t="cmp"><p id="match-name" hidden></p><div id="data"></div></div>
+<div data-t="talk"><div id="players"></div><h2 class="h">评论<small id="count"></small></h2><form id="say"><label>昵称<input id="nick" maxlength="20" placeholder="匿名" autocomplete="off"></label><label>评论对象<select id="about"></select></label><label class="w">评论<textarea id="text" rows="3" maxlength="500"></textarea></label><div class="go w"><button>发布评论</button><span id="say-msg" role="status"></span></div></form><ul id="comments"></ul><p class="tip">打分和评论只保存在这台手机里。换个昵称就能换人打分，再点一次同一颗星可以取消。</p></div></div>
+<div id="d-nav" hidden></div><div id="data-v"></div>
+</main>
+<form id="reply" hidden><input id="r-x" maxlength="500" placeholder="说点什么" aria-label="回复" autocomplete="off" enterkeyhint="send"><button>发送</button></form>
+<div id="toast" role="status" hidden></div>
+<nav id="dock" aria-label="主导航"><a href="#/home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>首页</a><a href="#/games"><svg viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4M9 15h6"/></svg>比赛</a><a href="#/bbs"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4zM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>社区</a><a href="#/me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>我的</a></nav>
+<script src="snapshot.js"></script><script src="photo.js"></script><script src="gamephoto.js"></script><script src="live.js"></script><script src="mlb.js"></script><script src="match.js"></script><script src="story.js"></script><script src="center.js"></script><script src="data.js"></script><script src="bbs.js"></script><script src="app.js"></script><script src="m.js"></script></body></html>

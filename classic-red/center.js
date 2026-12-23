@@ -106,5 +106,5 @@ const Center=(()=>{
   // 从首页列表点进来：打开那场比赛所在的日期，并定位到它的卡片
   function find(id){const g=x.games().find(g=>g.id===id);if(g){of=x.lg();day=dayOf(g.t);want=id}}
   function reveal(){const e=want&&$('gc').querySelector('.sel');if(e&&e.getBoundingClientRect().bottom>innerHeight)e.scrollIntoView({block:'center'})}
-  return {init,draw,find,reveal,KEY}
+  return {init,draw,find,reveal,KEY,lines,kings,table}
 })();

@@ -99,5 +99,8 @@ const Match=(()=>{
   // 帖子回复与比赛评论共用一份存储；编号 n- 开头是新闻，t- 开头是自己发的帖子
   const add=(id,n,text)=>{reload();(store[id]??={ratings:[],comments:[]}).comments.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n||'匿名',p:'',pn:'',x:text,t:Date.now()});return save()};
   const drop=(id,c)=>{reload();if(store[id])store[id].comments=store[id].comments.filter(q=>q.id!==c);return save()};
-  return {show,init,count,list,add,drop,reload,online:false};
+  // 撤销删除时原样放回；手机版“我的”页要列出全部评论
+  const put=(id,c)=>{reload();const l=(store[id]??={ratings:[],comments:[]}).comments;l.push(c);l.sort((a,b)=>a.t-b.t);return save()};
+  const all=()=>store,score=(id,p)=>{const l=(store[id]?.ratings||[]).filter(r=>r.p===p);return l.length?{avg:l.reduce((s,r)=>s+r.s,0)/l.length,n:l.length}:null},clear=()=>{store={};return save()};
+  return {show,init,count,list,add,drop,put,all,score,clear,reload,online:false};
 })();

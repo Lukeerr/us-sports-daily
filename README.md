@@ -1,6 +1,6 @@
 # 美式体育日报
 
-电脑端的 NFL 和 MLB 中文体育日报。纯 HTML、CSS 和 JavaScript，不用安装依赖，双击就能打开，也能装成 Chrome 或 Edge 插件。
+NFL 和 MLB 中文体育日报，有电脑网页、手机网页和安卓 App。纯 HTML、CSS 和 JavaScript，不用安装依赖，双击就能打开，也能装成 Chrome 或 Edge 插件。
 
 课堂作业项目，不作商用。
 
@@ -13,14 +13,18 @@
 
 两版功能相同的部分：实时比分、赛程赛果、排行、比赛得分表、横向对比柱状图、球员打分和评论、直播入口。
 
+`classic-red/m.html` 是手机网页版，两个联盟在同一张网页里；手机打开电脑版网址会自动转过去，在“我的”里可以换回电脑版。
+
 ## 打开
 
 - **在线看**：<https://lukeerr.github.io/us-sports-daily/>。仅作课堂展示，设置了不让搜索引擎收录。在 `us-dark/` 或 `classic-red/` 后面加 `?public`，可以切换到不显示 ESPN 照片、头像、新闻图和队标的版本。
 - **直接看**：下载仓库，双击任一版本里的 `index.html`，建议用 Chrome。
 - **装成插件**：打开 `chrome://extensions`，开启“开发者模式”，点“加载已解压的扩展程序”，选择 `classic-red` 或 `us-dark` 文件夹。
+- **安卓 App**：在 [Releases](https://github.com/Lukeerr/us-sports-daily/releases/latest) 下载 `us-sports-daily.apk`，安卓 8 及以上。App 里装的就是手机网页版，比分和图片打开时联网读取。
+- **苹果手机**：用 Safari 打开手机网页版，点分享，再点“添加到主屏幕”。
 - **打包**：运行 `python3 tools/build.py`，在 `dist/` 里得到单文件网页和插件压缩包。
 
-改红白版页面结构时只改 `nfl.html`，再运行 `python3 tools/pages.py` 生成 `mlb.html`。
+改红白版页面结构时只改 `nfl.html`，再运行 `python3 tools/pages.py` 生成 `mlb.html`。安卓 App 用 `sh android/build.sh` 打包，需要的软件和签名文件写在脚本开头。
 
 ## 测试
 
@@ -36,6 +40,8 @@
 | `data.js` | 战绩排行、数据排名、赛程、球队、球员、选秀和搜索（只在 `classic-red`） |
 | `bbs.js` | 资讯、论坛和帖子（只在 `classic-red`） |
 | `portal.js` | 总首页（只在 `classic-red`） |
+| `m.html`、`m.js`、`m.css` | 手机版的页面、逻辑和样式（只在 `classic-red`） |
+| `android/` | 安卓 App 外壳和打包脚本 |
 | `live.js` | ESPN 实时比分和排行，腾讯体育直播间编号 |
 | `mlb.js` | MLB 赛程赛果和离线备用数据 |
 | `match.js` | 得分表、对比柱状图、打分和评论 |

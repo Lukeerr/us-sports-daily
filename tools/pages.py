@@ -5,6 +5,7 @@ import pathlib
 SRC = pathlib.Path(__file__).resolve().parent.parent / 'classic-red'
 RULES = [
     ('data-sport="NFL"', 'data-sport="MLB"'),
+    ("'lg=NFL'", "'lg=MLB'"),
     ('<title>NFL橄榄球', '<title>MLB棒球'),
     ('<a href="nfl.html" aria-current="page">NFL</a><a href="mlb.html">MLB</a>', '<a href="nfl.html">NFL</a><a href="mlb.html" aria-current="page">MLB</a>'),
     ('NFL论坛', 'MLB论坛'),

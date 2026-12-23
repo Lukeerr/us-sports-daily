@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">美式体育日报</string>
+    <string name="no_browser">手机上没有可以打开链接的浏览器</string>
+</resources>
